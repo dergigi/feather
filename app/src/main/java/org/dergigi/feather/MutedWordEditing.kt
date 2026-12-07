@@ -6,6 +6,8 @@ import kotlinx.coroutines.withTimeout
 import org.json.JSONArray
 import java.util.Locale
 
+internal const val MAX_MUTED_WORD_LENGTH = 256
+
 internal fun normalizeMutedWord(value: String): String = value.trim().lowercase(Locale.ROOT)
 
 /** Apply only the requested mute delta; preserve every unrelated public/private tag. */

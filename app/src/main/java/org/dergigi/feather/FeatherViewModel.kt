@@ -190,7 +190,7 @@ class FeatherViewModel(application: Application) : AndroidViewModel(application)
     internal fun changeMutedWord(raw: String, add: Boolean): Boolean {
         val word = normalizeMutedWord(raw)
         val identity = signer.value ?: return false
-        if (word.isBlank() || word.length > 256) return false
+        if (word.isBlank() || word.length > MAX_MUTED_WORD_LENGTH) return false
         val present = muteWordEdits.value.lastOrNull { it.word == word }?.add ?: (word in state.value.mutedWords)
         if (present == add) return true
         val operation = "${if (add) "Mute word" else "Unmute word"} “${noticePreview(word)}”"

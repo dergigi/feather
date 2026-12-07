@@ -40,7 +40,7 @@ internal class FollowLists(private val repo: FeatherRepository, private val requ
                 current()
                 if (listKind == 3) require(Protocol.publicKey(target) == target && target != owner)
                 else if (listKind == 10000 && muteTag == "p") require(Protocol.publicKey(target) == target && target != owner)
-                else if (listKind == 10000) require(target.isNotBlank() && target.length <= 256 && normalizeMutedWord(target) == target)
+                else if (listKind == 10000) require(target.isNotBlank() && target.length <= MAX_MUTED_WORD_LENGTH && normalizeMutedWord(target) == target)
                 else require(normalizeFollowedTag(target) == target)
                 suspend fun discover(kind: Int, routes: List<String>): Discovery {
                     repo.awaitListEditingForeground()

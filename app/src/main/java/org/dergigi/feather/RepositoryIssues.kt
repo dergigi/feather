@@ -47,7 +47,8 @@ internal fun RepositoryIssuesScreen(vm: FeatherViewModel, navigation: ReaderNavi
     val snapshot by requests.collectAsStateWithLifecycle(initialValue = entry.repositoryIssues ?: RepositoryIssueSnapshot())
     SideEffect { entry.repositoryIssues = snapshot }
     BackHandler { navigation.back() }
-    val filter = ContentFilter(state.mutedAuthors, state.embedded, state.deletedReactions, state.showSensitive, state.deletedNotes, state.mutedWords)
+    val mutedWords = LocalMutedWords.current
+    val filter = ContentFilter(state.mutedAuthors, state.embedded, state.deletedReactions, state.showSensitive, state.deletedNotes, mutedWords)
     val issues = snapshot.issues.filterNot(filter::hides).filter {
         val status = snapshot.statuses[it.id] ?: 1630
         when (entry.issueFilter) { 1 -> status in listOf(1630, 1633); 2 -> status in listOf(1631, 1632); else -> true }

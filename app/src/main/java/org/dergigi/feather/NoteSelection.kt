@@ -19,6 +19,8 @@ import androidx.compose.ui.res.stringResource
 import com.vitorpamplona.quartz.nip01Core.core.Event
 
 internal val LocalSelectionReply = staticCompositionLocalOf<(Event, String) -> Unit> { { _, _ -> } }
+internal val LocalSelectionMute = staticCompositionLocalOf<((String) -> Boolean)?> { null }
+private data object MuteSelectionAction
 private data object TranslateSelectionAction
 private data object ReplySelectionAction
 
@@ -35,14 +37,24 @@ private class ReplyFirstMenuProvider(private val delegate: TextContextMenuProvid
     }
 }
 
-/** Keep Android's selection actions, with reply and offline translation scoped to this event. */
+/** Keep the platform's selection actions alongside Feather's note actions. */
 @Composable
 internal fun NoteSelection(note: Event, content: @Composable () -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     key(note.id) {
         val selection = rememberSelectionState()
+        fun selectedMutePhrase(): String? {
+            val parts = selection.selectedTexts
+            val length = parts.sumOf { it.length.toLong() } + parts.size - 1
+            if (length !in 1L..MAX_MUTED_WORD_LENGTH.toLong()) return null
+            val phrase = normalizeMutedWord(parts.joinToString("\n") { it.text })
+            // Generated link labels and translations can differ from the text Feather filters.
+            return phrase.takeIf { it.isNotEmpty() && it.length <= MAX_MUTED_WORD_LENGTH && note.containsMutePhrase(it) }
+        }
         val reply = LocalSelectionReply.current
         val replyLabel = stringResource(R.string.ui_reply)
+        val mute = LocalSelectionMute.current
+        val muteLabel = stringResource(R.string.ui_mute_selection)
         val translations = LocalTranslations.current
         val translateLabel = stringResource(R.string.ui_translate)
         val shorterTranslation = stringResource(R.string.ui_translate_shorter)
@@ -64,6 +76,15 @@ internal fun NoteSelection(note: Event, content: @Composable () -> Unit) {
                         close()
                         selection.clear()
                         translations.translate(note, text)
+                    }
+                }
+                if (mute != null && note.kind in readableKinds && selectedMutePhrase() != null) {
+                    item(MuteSelectionAction, muteLabel, R.drawable.muted_words) {
+                        val phrase = selectedMutePhrase() ?: return@item
+                        if (mute(phrase)) {
+                            close()
+                            selection.clear()
+                        }
                     }
                 }
                 item(ReplySelectionAction, replyLabel, R.drawable.reply) {

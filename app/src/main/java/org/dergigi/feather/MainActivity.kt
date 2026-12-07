@@ -315,8 +315,20 @@ fun FeatherApp(window: android.view.Window, vm: FeatherViewModel = viewModel()) 
     val entry = navigation.current
     BackHandler(entry.screen == "feed" && navigation.entries.size > 1) { navigation.back() }
     if (entry.screen in listOf("feed", "profile", "hashtag") && entry.tab == ProfileTab.PHOTOS) HidePhotoStatusBar(window)
+    val edits by vm.muteWordEdits.collectAsStateWithLifecycle()
+    val mutedWords = remember(appState.mutedWords, edits) {
+        if (edits.isEmpty()) appState.mutedWords else appState.mutedWords.toMutableSet().apply {
+            edits.forEach { if (it.add) add(it.word) else remove(it.word) }
+        }
+    }
+    val muteSelection: ((String) -> Boolean)? = remember(vm, connectedSigner, appState.publicKey) {
+        connectedSigner?.takeIf { it.pubKey == appState.publicKey }?.let { signer ->
+            { phrase: String -> vm.signer.value === signer && vm.changeMutedWord(phrase, true) }
+        }
+    }
     TranslationHost {
-    CompositionLocalProvider(LocalOpenRepositoryIssues provides { address, relays ->
+    CompositionLocalProvider(LocalMutedWords provides mutedWords, LocalSelectionMute provides muteSelection,
+        LocalOpenRepositoryIssues provides { address, relays ->
         if (issueRepositoryFilter(address) != null) navigation.push(ReaderEntry("repository", address).also {
             it.reference = NostrContent.Reference(address, kind = 30617, relays = relays)
         })
@@ -348,8 +360,10 @@ internal fun FeatherReader(vm: FeatherViewModel, navigation: ReaderNavigation, e
         confirmedPayments.values.filter { it.first == s.publicKey }.map { it.second }.toSet()
     }
     val decryptingMutes by vm.decryptingMutes.collectAsStateWithLifecycle()
-    val contentFilter = remember(s.mutedAuthors, s.embedded, s.deletedReactions, s.showSensitive, s.deletedNotes, s.mutedWords) { ContentFilter(s.mutedAuthors, s.embedded, s.deletedReactions, s.showSensitive, s.deletedNotes, s.mutedWords) }
+    val storedFilter = remember(s.mutedAuthors, s.embedded, s.deletedReactions, s.showSensitive, s.deletedNotes, s.mutedWords) { ContentFilter(s.mutedAuthors, s.embedded, s.deletedReactions, s.showSensitive, s.deletedNotes, s.mutedWords) }
     val context = LocalContext.current
+    val mutedWords = LocalMutedWords.current
+    val contentFilter = remember(storedFilter, mutedWords) { storedFilter.copy(words = mutedWords) }
     val scrollScope = rememberCoroutineScope()
     val mediaStore = (context.applicationContext as FeatherApplication).media
     val screen = entry.screen
@@ -700,9 +714,9 @@ internal fun FeatherReader(vm: FeatherViewModel, navigation: ReaderNavigation, e
         when (screen) {
             else -> {
                 // A new input token is pending immediately, before the background effect starts.
-                val preparation = remember(entry.key, s.notes, s.feedTab, s.feedPreviews, s.profileEvents, s.hashtagNotes, s.hashtagFor, s.hashtagAuthor, s.hashtagTab, hashtag, screen, profileKey, threadId, profileTab, s.publicKey, s.following, s.followedHashtags, contentFilter) { Any() }
+                val preparation = remember(entry.key, s.notes, s.feedTab, s.feedPreviews, s.profileEvents, s.hashtagNotes, s.hashtagFor, s.hashtagAuthor, s.hashtagTab, hashtag, screen, profileKey, threadId, profileTab, s.publicKey, s.following, s.followedHashtags, storedFilter) { Any() }
                 val preparedNotes by key(profileTab) { produceState<Pair<Any?, List<Event>>>(null to entry.notes[profileTab].orEmpty(), preparation) {
-                    val retained = entry.notes[profileTab].orEmpty().filterNot(contentFilter::hides)
+                    val retained = entry.notes[profileTab].orEmpty().filterNot(storedFilter::hides)
                     value = preparation to withContext(Dispatchers.Default) {
                     val filtered = when (screen) {
                     "hashtag" -> latestProfileEvents(
@@ -724,8 +738,11 @@ internal fun FeatherReader(vm: FeatherViewModel, navigation: ReaderNavigation, e
                 } else preparedNotes.second
                 // Re-check retained/handoff state synchronously when a list changes. These are
                 // bounded in-memory key checks; no parsing, disk, or network work on main.
-                val visibleNotes = remember(notes, contentFilter) { notes.filterNot(contentFilter::hides) }
-                SideEffect { entry.notes[profileTab] = visibleNotes }
+                // Keep retained notes recoverable if the signer declines a pending word mute.
+                val retainedNotes = remember(notes, storedFilter) { notes.filterNot(storedFilter::hides) }
+                val visibleNotes = if (mutedWords == storedFilter.words) retainedNotes else
+                    remember(notes, contentFilter) { notes.filterNot(contentFilter::hides) }
+                SideEffect { entry.notes[profileTab] = retainedNotes }
                 val topicPage = screen in listOf("feed", "profile", "hashtag") && profileTab == ProfileTab.HASHTAGS
                 val topics by produceState<List<String>>(entry.topics, topicPage, visibleNotes, screen) {
                     if (!topicPage) return@produceState
@@ -1733,7 +1750,6 @@ private fun Settings(vm: FeatherViewModel, state: FeedState, onChange: (Boolean?
     })
     var showMutedWords by rememberSaveable { mutableStateOf(false) }
     var mutedWordInput by rememberSaveable(state.publicKey) { mutableStateOf("") }
-    val muteWordEdits by vm.muteWordEdits.collectAsStateWithLifecycle()
     val refreshingAccount by vm.repo.accountDataLoading.collectAsStateWithLifecycle()
     val accountRefreshError by vm.repo.accountDataError.collectAsStateWithLifecycle()
     val decryptingMutes by vm.decryptingMutes.collectAsStateWithLifecycle()
@@ -1742,16 +1758,13 @@ private fun Settings(vm: FeatherViewModel, state: FeedState, onChange: (Boolean?
     }
     if (showMutedWords) ModalBottomSheet(onDismissRequest = { showMutedWords = false },
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
-        val words = remember(state.mutedWords, muteWordEdits) {
-            state.mutedWords.toMutableSet().apply {
-                muteWordEdits.forEach { if (it.add) add(it.word) else remove(it.word) }
-            }.sorted()
-        }
+        val mutedWords = LocalMutedWords.current
+        val words = remember(mutedWords) { mutedWords.sorted() }
         Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp).navigationBarsPadding()) {
             Icon(painterResource(R.drawable.muted_words), stringResource(R.string.ui_muted_words),
                 Modifier.padding(bottom = 16.dp), tint = MaterialTheme.colorScheme.primary)
             Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(value = mutedWordInput, onValueChange = { if (it.length <= 256) mutedWordInput = it },
+                OutlinedTextField(value = mutedWordInput, onValueChange = { if (it.length <= MAX_MUTED_WORD_LENGTH) mutedWordInput = it },
                     modifier = Modifier.weight(1f), singleLine = true,
                     placeholder = { Text(stringResource(R.string.ui_mute_word_input)) }, shape = RoundedCornerShape(24.dp))
                 IconButton(enabled = mutedWordInput.isNotBlank(), onClick = {

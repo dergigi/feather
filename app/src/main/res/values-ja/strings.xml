@@ -161,6 +161,7 @@
     <string name="ui_unfollow_hashtag">ハッシュタグのフォローを解除</string>
     <string name="ui_first_hashtag_title">興味・関心リストを作成しますか？</string>
     <string name="ui_first_hashtag_body">リレーに既存の興味・関心リストが見つかりませんでした。このハッシュタグを含む新しいリストを作成しますか？別のアプリですでにハッシュタグをフォローしている場合は、キャンセルしてリレー接続を確認してください。</string>
+    <string name="ui_mute_selection">ミュート</string>
     <string name="ui_muted_words">ミュートしたワード</string>
     <string name="ui_no_muted_words">ミュートしたワードはありません</string>
     <string name="ui_mute_word_input">ethereum</string>

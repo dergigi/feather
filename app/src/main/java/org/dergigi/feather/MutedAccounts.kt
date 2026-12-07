@@ -1,6 +1,7 @@
 package org.dergigi.feather
 
 import android.content.Context
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.vitorpamplona.quartz.nip01Core.core.Event
 import org.json.JSONArray
@@ -28,6 +29,9 @@ internal fun Event.isSensitive(): Boolean = tags.any { tag ->
     }
 }
 
+internal fun Event.containsMutePhrase(phrase: String): Boolean =
+    content.contains(phrase, ignoreCase = true) || tagValue("title")?.contains(phrase, ignoreCase = true) == true
+
 internal data class ContentFilter(
     val authors: Set<String> = emptySet(),
     val embedded: Map<String, Event> = emptyMap(),
@@ -40,7 +44,7 @@ internal data class ContentFilter(
         reference.id in deletedNotes || reference.author in authors || (reference.profile && reference.id in authors) || embedded[reference.id]?.let(::hides) == true
 
     fun mutedText(event: Event): Boolean = words.isNotEmpty() && event.kind in readableKinds &&
-        words.any { event.content.contains(it, ignoreCase = true) || event.tagValue("title")?.contains(it, ignoreCase = true) == true }
+        words.any(event::containsMutePhrase)
 
     fun hides(event: Event): Boolean {
         if (event.id in deletedNotes) return true
@@ -54,6 +58,7 @@ internal data class ContentFilter(
         return id in deletedNotes || author in authors || (event.kind == 9735 && event.tagValue("P") in authors) || embedded[id]?.let { it.id in deletedNotes || it.pubKey in authors || mutedText(it) || (!showSensitive && it.isSensitive()) } == true
     }
 }
+internal val LocalMutedWords = compositionLocalOf<Set<String>> { emptySet() }
 internal val LocalContentFilter = staticCompositionLocalOf { ContentFilter() }
 
 /** One decrypted list per account, keyed by signed event ID; private app storage only. IO callers. */

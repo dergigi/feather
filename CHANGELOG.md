@@ -4,6 +4,11 @@ All notable changes are documented here, following [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [1.18.0] - 2026-12-07
+
+### Added
+- Select a word or phrase in a note and tap Mute to add it to your muted words and immediately hide matching notes.
+
 ## [1.17.1] - 2026-11-20
 
 ### Changed
