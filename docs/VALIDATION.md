@@ -2411,3 +2411,11 @@ Confirmed the Eurosky getBlob URL shown in the report returns HTTP 200 and image
 - Zapstore release event: `42fe68292b90b437e2fb8901d7072807d49079ac094ad82a94bdc9bf8b2b3296`; asset event: `6624203906c28f3ed7049f71a47d5da4996f07be9d60e1ad01df9d9ba84e4317`. Verified version, code, size, hash and certificate on the catalog relay, and 1.17.1 on the public app page.
 - Catalog bundle **1851 → 1852** contains the release and asset events. Processed Feather icon SHA-256 remains `3391c2a90fbc1e905e8e233a5f99f5d589716efe62f45ad644412bbba768a8ed`.
 - No automated tests or emulators run; device behavior remains for live testing through Zapstore. No external PR merges, website deployment or public issue replies/announcements.
+
+## 1.18.0 release — 2026-12-07
+
+- Android build 260 includes the Mute action for selected words and phrases. The release tag `v1.18.0` and the generated BuildConfig both identify source commit `47346676db973fca037c67543986e27aa8ca929e`. Verified the tag on GitHub and both GRASP hosts.
+- The optimized signed release build completed in 1m 40s. Checked the APK package name, version and extracted launcher artwork. The signing certificate SHA-256 matches the previous release at `78fadad16ed2625151be59c4ad9b8ab24a96e9e4e454751f40623fa149c278cd`. Device testing remains pending.
+- The [GitHub release](https://github.com/dergigi/feather/releases/tag/v1.18.0) includes the APK and SHA256SUMS. The 16,499,733-byte APK has SHA-256 `2a90592deb1eb581d02fbc7a1ef1a1e725b09df7ae3bf17ecadd0bd0fcf6e256`. The GitHub asset digest and the APK downloaded from Zapstore match.
+- Verified release event `651709d65cace3960447ece3fbd84b00473d852f35168b1a04c26f2fd311ec7d` and asset event `6e234804d662ce1e76f5aff284a89351eff4800a54419877bc16882fac1a748b` on the Zapstore relay. The public listing displays 1.18.0.
+- Verified both event IDs in the catalog update from epoch 4181 to 4183. The catalog icon matches Feather’s previously verified artwork, SHA-256 `3391c2a90fbc1e905e8e233a5f99f5d589716efe62f45ad644412bbba768a8ed`.
