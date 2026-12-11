@@ -24,7 +24,15 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 // Display previews, like ants-android: amounts are invoice/proof face values, not new payment or redemption confirmations.
-internal data class ZapActivity(val sender: String?, val recipient: String, val amount: String?, val comment: String, val unit: String = "sats")
+internal data class ZapActivity(val sender: String?, val recipient: String, val amount: String?, val comment: String, val unit: String,
+    val images: List<MediaContent.Attachment>, val caption: String)
+
+private fun zapPreview(source: Event, sender: String?, recipient: String, amount: String?, unit: String = "sats"): ZapActivity {
+    val comment = source.content.withoutObjectMarkers().take(2000)
+    val images = MediaContent.attachments(source, limit = 32, content = comment).filter { it.kind == MediaContent.Kind.IMAGE }
+    return ZapActivity(sender, recipient, amount, comment, unit, images,
+        if (images.isEmpty()) comment else MediaContent.text(comment, images))
+}
 private val zapPreviews = object : LinkedHashMap<String, ZapActivity?>(128, .75f, true) {
     override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, ZapActivity?>?) = size > 1024
 }
@@ -48,8 +56,7 @@ internal fun zapActivity(event: Event): ZapActivity? = synchronized(zapPreviews)
             }.stripTrailingZeros().toPlainString()
             val unit = event.tagValue("unit")?.trim()?.takeIf { it.isNotEmpty() } ?: "sat"
             require(unit.length <= 12 && unit.all { it.isLetterOrDigit() })
-            return@runCatching ZapActivity(event.pubKey, recipient, amount,
-                event.content.withoutObjectMarkers().take(2000), if (unit == "sat") "sats" else unit)
+            return@runCatching zapPreview(event, event.pubKey, recipient, amount, if (unit == "sat") "sats" else unit)
         }
         val description = requireNotNull(event.tagValue("description"))
         require(description.length <= 32768)
@@ -60,7 +67,7 @@ internal fun zapActivity(event: Event): ZapActivity? = synchronized(zapPreviews)
         val anonymous = request.tags.any { it.firstOrNull() == "anon" }
         val amount = runCatching { LnInvoiceUtil.getAmountInSats(requireNotNull(event.tagValue("bolt11"))) }
             .getOrNull()?.takeIf { it.signum() > 0 }?.stripTrailingZeros()?.toPlainString()
-        ZapActivity(request.pubKey.takeUnless { anonymous }, recipient, amount, request.content.withoutObjectMarkers().take(2000))
+        zapPreview(request, request.pubKey.takeUnless { anonymous }, recipient, amount)
     }.getOrNull()
     zapPreviews[event.id] = result
     result
@@ -109,7 +116,15 @@ internal fun ZapActivityCard(event: Event, state: FeedState, onReference: (Nostr
             }
             ZapParty(zap.recipient, state.profiles, Modifier.weight(1f), Alignment.End, onReference)
         }
-        if (zap.comment.isNotBlank()) Text(zap.comment, style = MaterialTheme.typography.bodyMedium, maxLines = 4, overflow = TextOverflow.Ellipsis)
+        if (zap.caption.isNotBlank()) Text(zap.caption, style = MaterialTheme.typography.bodyMedium, maxLines = 4, overflow = TextOverflow.Ellipsis)
+        if (zap.images.isNotEmpty()) {
+            val gallery = LocalOpenGallery.current
+            val urls = remember(zap.images) { zap.images.map { it.url } }
+            val open: (MediaContent.Attachment) -> Unit = { gallery(urls, urls.indexOf(it.url), null) }
+            if (zap.images.size > 1 && LocalPhotoLayout.current == PhotoLayout.CAROUSEL)
+                InlineImageCarousel(event.id, zap.images, open)
+            else zap.images.forEach { image -> key(image.url) { InlineImage(image) { open(image) } } }
+        }
         zapNoteReference(event)?.let { reference ->
             val note = state.embedded[reference.id]
             val filter = LocalContentFilter.current

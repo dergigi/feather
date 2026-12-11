@@ -4,6 +4,11 @@ All notable changes are documented here, following [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [1.19.0] - 2026-12-11
+
+### Added
+- Show images and animated GIFs inline in zap and nutzap comments. Tap an image to open the gallery.
+
 ## [1.18.0] - 2026-12-07
 
 ### Added

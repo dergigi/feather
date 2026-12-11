@@ -20,7 +20,7 @@ object MediaContent {
 
     internal fun mediaUrl(value: String?): String? = value?.takeIf { BlossomUri.parse(it) != null } ?: secureUrl(value)
 
-    fun attachments(event: Event, limit: Int = 4): List<Attachment> {
+    fun attachments(event: Event, limit: Int = 4, content: String = event.content): List<Attachment> {
         if (event.kind in voiceKinds) return emptyList()
         val metadata = event.tags.filter { it.firstOrNull() == "imeta" }.take(32).mapNotNull { tag ->
             val fields = tag.drop(1).mapNotNull { entry ->
@@ -29,7 +29,7 @@ object MediaContent {
             }.toMap()
             fields["url"]?.let { it to fields }
         }.toMap()
-        val contentUrls = urls.findAll(event.content).map { it.value.trimEnd('.', ',', ')', ']', '!', '?') }
+        val contentUrls = urls.findAll(content).map { it.value.trimEnd('.', ',', ')', ']', '!', '?') }
         // Picture and video posts keep media in imeta while their content is a caption.
         // Ordinary notes must reference their media in the text; unrelated imeta tags stay ignored.
         val candidates = if (event.kind == 20 || event.kind in videoKinds) metadata.keys.asSequence() + contentUrls else contentUrls
@@ -55,9 +55,11 @@ object MediaContent {
             Attachment(url, kind, ratio, mediaUrl(fields["image"] ?: fields["thumb"]), fields["alt"]?.take(500), mime)
         }.take(if (event.kind in videoKinds) 1 else limit.coerceIn(1, 32)).toList()
     }
-    fun text(event: Event, attachments: List<Attachment>): String {
+    fun text(event: Event, attachments: List<Attachment>): String = text(event.content, attachments)
+
+    fun text(content: String, attachments: List<Attachment>): String {
         val mediaUrls = attachments.map { it.url }.toSet()
-        return urls.replace(event.content) { match ->
+        return urls.replace(content) { match ->
             val url = match.value.trimEnd('.', ',', ')', ']', '!', '?')
             if (url in mediaUrls) match.value.removePrefix(url) else match.value
         }.withoutObjectMarkers().trim().replace(Regex("\n{3,}"), "\n\n")

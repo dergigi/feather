@@ -220,7 +220,7 @@ private val ImageCarouselScroll = object : NestedScrollConnection {
 }
 
 @Composable
-private fun InlineImageCarousel(noteId: String, images: List<MediaContent.Attachment>, onOpen: (MediaContent.Attachment) -> Unit) {
+internal fun InlineImageCarousel(noteId: String, images: List<MediaContent.Attachment>, onOpen: (MediaContent.Attachment) -> Unit) {
     if (images.isEmpty()) return
     // Pager count can update before Compose replaces retained key/content callbacks.
     // All three must read the same snapshot, including during media-type discovery.
@@ -292,7 +292,7 @@ private fun InlineImageCarousel(noteId: String, images: List<MediaContent.Attach
 
 /** Decode at the column width; source dimensions determine height, including portrait photos. */
 @Composable
-private fun InlineImage(attachment: MediaContent.Attachment, onOpen: () -> Unit) {
+internal fun InlineImage(attachment: MediaContent.Attachment, onOpen: () -> Unit) {
     var ratio by remember(attachment.url) { mutableFloatStateOf(ImageRatios.get(attachment.url) ?: attachment.ratio) }
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val widthPx = with(LocalDensity.current) { maxWidth.roundToPx() }
