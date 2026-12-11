@@ -2419,3 +2419,9 @@ Confirmed the Eurosky getBlob URL shown in the report returns HTTP 200 and image
 - The [GitHub release](https://github.com/dergigi/feather/releases/tag/v1.18.0) includes the APK and SHA256SUMS. The 16,499,733-byte APK has SHA-256 `2a90592deb1eb581d02fbc7a1ef1a1e725b09df7ae3bf17ecadd0bd0fcf6e256`. The GitHub asset digest and the APK downloaded from Zapstore match.
 - Verified release event `651709d65cace3960447ece3fbd84b00473d852f35168b1a04c26f2fd311ec7d` and asset event `6e234804d662ce1e76f5aff284a89351eff4800a54419877bc16882fac1a748b` on the Zapstore relay. The public listing displays 1.18.0.
 - Verified both event IDs in the catalog update from epoch 4181 to 4183. The catalog icon matches Feather’s previously verified artwork, SHA-256 `3391c2a90fbc1e905e8e233a5f99f5d589716efe62f45ad644412bbba768a8ed`.
+
+## 1.19.0 release — 2026-12-11
+
+- Built Android version 1.19.0 (261) from tag `v1.19.0` at `b0c77a4bc07a105e5aed78d00b3098d4fdbf869a`. Verified the tag on GitHub and both GRASP hosts. The optimized build passed. On-device rendering remains untested.
+- Verified the release certificate and extracted launcher icon against the previous release. The GitHub asset digest and the APK downloaded from Zapstore match the signed APK, SHA-256 `3b52ae1675997a8acae4d62e7df620583215e439d9c3fdc46809c990acfcb2e9`.
+- Verified the Zapstore release event `a59e6d967ed6e67c7c19366b073a80da3dc7ffc484866d469eca485e02b966bb` and asset event `8ae71d45d2a0e4ede857769e69e99ef474c6328f5dcc9961c598cab0a3bbf083` on the catalog relay. The public listing displays 1.19.0.
