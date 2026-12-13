@@ -250,4 +250,6 @@
     <string name="ui_attestation_from">有効期間の開始：%1$s</string>
     <string name="ui_attestation_until">有効期間の終了：%1$s</string>
     <string name="ui_attestation_subject">証言の対象の投稿を表示</string>
+    <string name="ui_preferred_upload_server">優先アップロードサーバー</string>
+    <string name="ui_upload_profile_order">プロフィールの順序を使用</string>
 </resources>

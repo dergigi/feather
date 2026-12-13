@@ -2033,6 +2033,14 @@ class FeatherRepository(context: Context) {
             .mapNotNull { it.getOrNull(1)?.let(::blossomServer) }.distinct().take(8)
     }
 
+    internal fun preferredUploadServer(owner: String): String? =
+        prefs.getString("blossom-upload-server:$owner", null)
+
+    internal fun preferUploadServer(owner: String, server: String?) {
+        if (state.value.publicKey == owner)
+            prefs.edit().putString("blossom-upload-server:$owner", server).apply()
+    }
+
     internal suspend fun blossomServers(owner: String): List<String> = withContext(Dispatchers.IO) {
         ready.await()
         val filter = Filter(authors = listOf(owner), kinds = listOf(10063), limit = 1)

@@ -539,7 +539,11 @@ class FeatherViewModel(application: Application) : AndroidViewModel(application)
                     progress(ImageUploadProgress(stage = "Reading file size"))
                     val size = blossom.selectedSize(uris.first())
                     progress(ImageUploadProgress(size, stage = "Finding Blossom servers"))
-                    val servers = withTimeout(30_000) { repo.blossomServers(draft.owner) }
+                    val servers = withTimeout(30_000) {
+                        val advertised = repo.blossomServers(draft.owner)
+                        val preferred = repo.preferredUploadServer(draft.owner)
+                        advertised.sortedBy { it != preferred }
+                    }
                     for (uri in uris.distinct()) {
                         check(signer.value === identity) { "Account changed" }
                         currentCoroutineContext().ensureActive()

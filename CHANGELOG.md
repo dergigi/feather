@@ -4,6 +4,11 @@ All notable changes are documented here, following [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [1.20.0] - 2026-12-13
+
+### Added
+- Choose a preferred upload server in Settings when your profile advertises multiple Blossom servers.
+
 ## [1.19.0] - 2026-12-11
 
 ### Added

@@ -257,4 +257,6 @@
     <string name="ui_attestation_from">Valid from %1$s</string>
     <string name="ui_attestation_until">Valid until %1$s</string>
     <string name="ui_attestation_subject">View attested note</string>
+    <string name="ui_preferred_upload_server">Preferred upload server</string>
+    <string name="ui_upload_profile_order">Use profile order</string>
 </resources>

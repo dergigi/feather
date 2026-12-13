@@ -1845,6 +1845,7 @@ private fun Settings(vm: FeatherViewModel, state: FeedState, onChange: (Boolean?
             }, modifier = Modifier.semantics { contentDescription = "Proof of work for posts and emoji reactions" })
         }
         PhotoLayoutSetting()
+        state.publicKey?.let { owner -> key(owner) { BlossomUploadSetting(vm.repo, owner) } }
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Icon(painterResource(R.drawable.storage), stringResource(R.string.ui_media_cache_storage), tint = MaterialTheme.colorScheme.primary)
@@ -1981,3 +1982,41 @@ internal fun Modifier.scrollAway(fraction: Float, fromBottom: Boolean = false, o
             placeable.placeRelative(0, if (fromBottom) 0 else visibleHeight - placeable.height)
         }
     }
+
+@Composable
+private fun BlossomUploadSetting(repo: FeatherRepository, owner: String) {
+    var servers by remember { mutableStateOf(emptyList<String>()) }
+    var selected by remember { mutableStateOf<String?>(null) }
+    var expanded by remember { mutableStateOf(false) }
+    LaunchedEffect(repo, owner) {
+        try {
+            val advertised = repo.blossomServers(owner)
+            selected = withContext(Dispatchers.IO) { repo.preferredUploadServer(owner) }?.takeIf { it in advertised }
+            servers = advertised
+        } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+        catch (_: Exception) { /* No usable advertised list to choose from. */ }
+    }
+    if (servers.size < 2) return
+    val automatic = stringResource(R.string.ui_upload_profile_order)
+    Box {
+        Row(Modifier.fillMaxWidth().clickable { expanded = true }.padding(vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Icon(painterResource(R.drawable.storage), null, tint = MaterialTheme.colorScheme.primary)
+            Column(Modifier.weight(1f).padding(horizontal = 16.dp)) {
+                Text(stringResource(R.string.ui_preferred_upload_server), style = MaterialTheme.typography.bodyMedium)
+                Text(selected?.removePrefix("https://") ?: automatic, style = MaterialTheme.typography.bodySmall)
+            }
+            Icon(Icons.Default.ArrowDropDown, null)
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            (listOf<String?>(null) + servers).forEach { server ->
+                DropdownMenuItem(text = { Text(server?.removePrefix("https://") ?: automatic) },
+                    onClick = {
+                        repo.preferUploadServer(owner, server)
+                        selected = server
+                        expanded = false
+                    })
+            }
+        }
+    }
+}
