@@ -2437,3 +2437,9 @@ Confirmed the Eurosky getBlob URL shown in the report returns HTTP 200 and image
 - Verified build 263 from tag `v1.21.0` at `e3675f61f218e6b9e0a39fc5f13bc6940fd42f3a` on GitHub and both GRASP hosts. The optimized build passed. On-device rebroadcast and follow feedback remain untested.
 - Verified the release certificate and launcher icon. The signed APK matches the GitHub asset digest and the download from Zapstore, SHA-256 `49aafb175f0eb0439146fe36f88da17cb41ffc46ee3a22153d5143f867cc43fa`.
 - Verified the public Zapstore listing, release event `7dfa9f9bd7d6fd04d20842fea9791da50113bed04fee1b0bfa1616c17f98dcae`, and asset event `31bdfa0f99c04171cfeb0bff0c4fc77bf2e3636baab91d7ae25773f6afd21953`.
+
+## 1.22.0 release — 2026-12-13
+
+- Verified build 264 from tag `v1.22.0` at `396f91851c4ecabc3b15c65f4a8d9d470b27a5a1` on GitHub and both GRASP hosts. The optimized release built successfully. Battery impact and runtime switching between one and three video players have not been measured on a device.
+- Verified the release certificate and launcher artwork. The signed APK matches the GitHub asset digest and the copy downloaded from Zapstore, SHA-256 `5ae8d918289cb2af21569cb5b3d1dc7d6a24d9917c848583d032009633aa4c40`.
+- Verified the public Zapstore listing, release event `073f8c07ce00b6fc0c5f02fbafb927a95018343fee836d6aaa3e4d266c8b25de`, and asset event `d263702eb87509bf57c791185703b82609eef4c17ec1b151ca873c35cbd0e18d`.
