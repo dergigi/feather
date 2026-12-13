@@ -2425,3 +2425,9 @@ Confirmed the Eurosky getBlob URL shown in the report returns HTTP 200 and image
 - Built Android version 1.19.0 (261) from tag `v1.19.0` at `b0c77a4bc07a105e5aed78d00b3098d4fdbf869a`. Verified the tag on GitHub and both GRASP hosts. The optimized build passed. On-device rendering remains untested.
 - Verified the release certificate and extracted launcher icon against the previous release. The GitHub asset digest and the APK downloaded from Zapstore match the signed APK, SHA-256 `3b52ae1675997a8acae4d62e7df620583215e439d9c3fdc46809c990acfcb2e9`.
 - Verified the Zapstore release event `a59e6d967ed6e67c7c19366b073a80da3dc7ffc484866d469eca485e02b966bb` and asset event `8ae71d45d2a0e4ede857769e69e99ef474c6328f5dcc9961c598cab0a3bbf083` on the catalog relay. The public listing displays 1.19.0.
+
+## 1.20.0 release — 2026-12-13
+
+- Verified build 262 from tag `v1.20.0` at `6c13e4d7403f4b47d6cbb874694e28692034fc6d` on GitHub and both GRASP hosts. The optimized release build passed. Preferred server selection and upload fallback still need on-device verification.
+- Verified the release certificate and APK launcher icon. The signed APK matches the GitHub asset digest and the download from Zapstore, SHA-256 `e79458ffaf1e88ebacccdccd08dd3efca3f32b40d7816b70b1c976563ac7e6d9`.
+- Verified the public Zapstore listing, release event `76c97d9f58235173b57599c98eadd042cb831f366ac8c8d289712a7ad14f99ca`, and asset event `f63567737733daed4c57c81102b8827489bc61301fff52fd2159db2f71f6951e`.
