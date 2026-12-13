@@ -192,6 +192,17 @@ class FeatherRepository(context: Context) {
         threadChanges.tryEmit(Unit)
         changed.tryEmit(Unit)
     }
+    internal suspend fun rebroadcast(note: Event) = withContext(Dispatchers.IO) {
+        require(note.canRebroadcast() && note.verify()) { "Invalid or protected note" }
+        ready.await()
+        val writes = relayLists[state.value.publicKey]?.write.orEmpty()
+        val routes = writes.ifEmpty { RelayDefaults.seeds }.distinct().filter(::healthy).take(4)
+        check(routes.isNotEmpty()) { "No available publishing relays" }
+        client.connect()
+        check(client.publishAndConfirm(note, routes.map { it.normalizeRelayUrl() }.toSet(),
+            timeoutInSeconds = 15, untilFirstAccept = true)) { "No relay confirmed the rebroadcast" }
+    }
+
     internal suspend fun publishSettings(event: Event): Boolean = withContext(Dispatchers.IO) {
         check(event.pubKey == state.value.publicKey && event.kind == 30078 && event.tagValue("d") == SETTINGS_D && event.verify())
         ready.await()
@@ -2903,3 +2914,5 @@ class FeatherRepository(context: Context) {
     }
     companion object { fun shortKey(key: String): String = "${key.take(8)}…${key.takeLast(4)}" }
 }
+
+internal fun Event.canRebroadcast(): Boolean = kind in readableKinds && tags.none { it.firstOrNull() == "-" }

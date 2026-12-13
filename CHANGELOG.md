@@ -4,6 +4,14 @@ All notable changes are documented here, following [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [1.21.0] - 2026-12-13
+
+### Added
+- Rebroadcast an original signed note to relays from its overflow menu.
+
+### Changed
+- Following a profile now shows an immediate “Following…” notice with the person’s name and confirms when the follow is saved.
+
 ## [1.20.0] - 2026-12-13
 
 ### Added

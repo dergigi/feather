@@ -153,6 +153,8 @@
     <string name="ui_poll_image_option">Image option %1$d</string>
     <string name="ui_follow_profile">Follow profile</string>
     <string name="ui_unfollow_profile">Unfollow profile</string>
+    <string name="ui_follow_pending">Following %1$s…</string>
+    <string name="ui_follow_confirmed">Followed %1$s</string>
     <string name="ui_unfollowed">Unfollowed %1$s</string>
     <string name="ui_follow_undo">Undo</string>
     <string name="ui_first_follow_title">Create follow list?</string>
@@ -259,4 +261,6 @@
     <string name="ui_attestation_subject">View attested note</string>
     <string name="ui_preferred_upload_server">Preferred upload server</string>
     <string name="ui_upload_profile_order">Use profile order</string>
+    <string name="ui_rebroadcast">Rebroadcast</string>
+    <string name="ui_rebroadcast_done">Note rebroadcast</string>
 </resources>

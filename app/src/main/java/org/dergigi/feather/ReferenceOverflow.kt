@@ -32,6 +32,8 @@ internal fun ReferenceOverflow(
     onTranslate: (() -> Unit)? = null,
     translationEnabled: Boolean = true,
     showingTranslation: Boolean = false,
+    onRebroadcast: (() -> Unit)? = null,
+    rebroadcastEnabled: Boolean = true,
 ) {
     var expanded by remember(identity) { mutableStateOf(false) }
     Box {
@@ -44,6 +46,12 @@ internal fun ReferenceOverflow(
                 leadingIcon = { Icon(painterResource(R.drawable.translate), null, Modifier.size(20.dp)) },
                 enabled = translationEnabled,
                 onClick = { expanded = false; onTranslate() },
+            )
+            if (onRebroadcast != null) DropdownMenuItem(
+                text = { Text(stringResource(R.string.ui_rebroadcast)) },
+                leadingIcon = { Icon(painterResource(R.drawable.rebroadcast), null, Modifier.size(20.dp)) },
+                enabled = rebroadcastEnabled,
+                onClick = { expanded = false; onRebroadcast() },
             )
             DropdownMenuItem(
                 text = { Text(copyDescription) },

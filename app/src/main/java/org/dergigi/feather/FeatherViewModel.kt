@@ -82,6 +82,22 @@ class FeatherViewModel(application: Application) : AndroidViewModel(application)
     }
     internal val accountReports by lazy { AccountReports(application, viewModelScope, repo, { signer.value }, signerRequests, ::muteAccount) }
     internal val issues by lazy { IssueReports(application, viewModelScope, { signer.value }, signerRequests) }
+    internal val rebroadcastBusy = MutableStateFlow(false)
+    internal fun rebroadcast(note: Event) {
+        if (!rebroadcastBusy.compareAndSet(false, true)) return
+        viewModelScope.launch {
+            val app = getApplication<Application>()
+            try {
+                repo.rebroadcast(note)
+                AppMessages.showInfo(app.getString(R.string.ui_rebroadcast_done))
+            } catch (e: TimeoutCancellationException) {
+                showNoticeFailure(app.getString(R.string.ui_rebroadcast), e, note.id, "No relay confirmed the rebroadcast.")
+            } catch (e: CancellationException) { throw e }
+            catch (e: Exception) { showNoticeFailure(app.getString(R.string.ui_rebroadcast), e, note.id) }
+            finally { rebroadcastBusy.value = false }
+        }
+    }
+
     internal val followBusy = MutableStateFlow<Set<String>>(emptySet())
     internal val firstFollow = MutableStateFlow<Pair<String, String>?>(null)
     private val followJobs = mutableMapOf<String, Job>()
@@ -107,13 +123,22 @@ class FeatherViewModel(application: Application) : AndroidViewModel(application)
             try {
                 // Queue intentions, not signed snapshots. Each edit reads the result of
                 // the previous edit and refreshes it before requesting a signature.
-                followQueueMutex.withLock {
-                    check(signer.value === identity) { "Account changed" }
-                    if (hashtag) followLists.changeHashtag(identity, target, follow, allowCreate)
-                    else followLists.change(identity, target, follow, allowCreate)
+                val app = getApplication<Application>()
+                val profileFollow = follow && !hashtag
+                val pendingNotice = if (profileFollow)
+                    AppMessages.showInfo(app.getString(R.string.ui_follow_pending, targetName)) else null
+                try {
+                    followQueueMutex.withLock {
+                        check(signer.value === identity) { "Account changed" }
+                        if (hashtag) followLists.changeHashtag(identity, target, follow, allowCreate)
+                        else followLists.change(identity, target, follow, allowCreate)
+                    }
+                } finally {
+                    pendingNotice?.let(AppMessages::dismiss)
                 }
-                if (!follow && !hashtag && signer.value === identity) {
-                    val app = getApplication<Application>()
+                if (profileFollow && signer.value === identity && target in state.value.followedAccounts) {
+                    AppMessages.showInfo(app.getString(R.string.ui_follow_confirmed, targetName))
+                } else if (!follow && !hashtag && signer.value === identity) {
                     AppMessages.showAction(app.getString(R.string.ui_unfollowed, targetName), app.getString(R.string.ui_follow_undo)) {
                         if (signer.value === identity) changeFollow(target, true, hashtag = hashtag)
                     }

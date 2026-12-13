@@ -150,6 +150,8 @@
     <string name="ui_poll_image_option">画像の選択肢 %1$d</string>
     <string name="ui_follow_profile">フォローする</string>
     <string name="ui_unfollow_profile">フォローを解除する</string>
+    <string name="ui_follow_pending">%1$sさんをフォローしています…</string>
+    <string name="ui_follow_confirmed">%1$sさんをフォローしました</string>
     <string name="ui_unfollowed">%1$sさんのフォローを解除しました</string>
     <string name="ui_follow_undo">元に戻す</string>
     <string name="ui_first_follow_title">フォローリストを作成しますか？</string>
@@ -252,4 +254,6 @@
     <string name="ui_attestation_subject">証言の対象の投稿を表示</string>
     <string name="ui_preferred_upload_server">優先アップロードサーバー</string>
     <string name="ui_upload_profile_order">プロフィールの順序を使用</string>
+    <string name="ui_rebroadcast">再配信</string>
+    <string name="ui_rebroadcast_done">ノートを再配信しました</string>
 </resources>

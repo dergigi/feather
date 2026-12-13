@@ -85,6 +85,11 @@ internal object AppMessages {
             current.value = Stack(others + duplicate.copy(remaining = 1f, paused = false), duplicate.id)
         } else enqueue(Message(++sequence, text, details, style = style))
     }
+    @Synchronized fun showInfo(text: String): Long {
+        val message = Message(++sequence, text, text, style = Style.INFO)
+        enqueue(message)
+        return message.id
+    }
     @Synchronized fun showAction(text: String, label: String, action: () -> Unit) {
         enqueue(Message(++sequence, text, text, label, action, style = Style.INFO))
     }

@@ -661,6 +661,8 @@ internal fun FeatherReader(vm: FeatherViewModel, navigation: ReaderNavigation, e
                 val translations = LocalTranslations.current
                 if (detailNote != null) ReferenceOverflow(
                     identity = detailNote.id, modifier = toolbarButtonSurface,
+                    onRebroadcast = if (detailNote.canRebroadcast()) ({ vm.rebroadcast(detailNote) }) else null,
+                    rebroadcastEnabled = !vm.rebroadcastBusy.collectAsStateWithLifecycle().value,
                     onTranslate = if (detailNote.kind in listOf(1, 1111, 1244, 1222, 30023, 1621) && detailNote.content.isNotBlank())
                         ({ translations?.toggle(detailNote) }) else null,
                     translationEnabled = translations != null && translations.pending == null,
