@@ -84,7 +84,10 @@ fun MediaHost(store: MediaStore, reading: Boolean, content: @Composable () -> Un
         lifecycle.addObserver(observer)
         onDispose { lifecycle.removeObserver(observer) }
     }
-    DisposableEffect(playback) { onDispose { playback?.close() } }
+    DisposableEffect(playback) {
+        playback?.observeBatterySaver()
+        onDispose { playback?.close() }
+    }
     val audioRequested = audio?.requested == true
     SideEffect { playback?.enabled(active && !audioRequested, keepSelected = !lifecycleState.isAtLeast(Lifecycle.State.STARTED) && !galleryVisible && !audioRequested) }
     CompositionLocalProvider(LocalMedia provides MediaEnvironment(resources, active, playback, audio), LocalPhotoLayout provides photoLayout) {

@@ -2,6 +2,11 @@
 
 package org.dergigi.feather
 
+import android.content.BroadcastReceiver
+import android.content.Intent
+import android.content.IntentFilter
+import android.os.PowerManager
+import androidx.core.content.ContextCompat
 import android.content.Context
 import android.os.SystemClock
 import androidx.compose.runtime.*
@@ -47,6 +52,22 @@ class VisibleVideos(private val context: Context, private val resources: MediaSt
         private set
     val fullscreen get() = fullscreenPlayer != null
     val preparedUrls get() = clips.values.map { it.url }.toSet()
+    private val power = context.getSystemService(PowerManager::class.java)
+    private var batterySaver = power?.isPowerSaveMode == true
+    private val powerChanges = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            batterySaver = power?.isPowerSaveMode == true
+            choose()
+        }
+    }
+
+    fun observeBatterySaver() {
+        ContextCompat.registerReceiver(context, powerChanges, IntentFilter(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED),
+            ContextCompat.RECEIVER_NOT_EXPORTED)
+        batterySaver = power?.isPowerSaveMode == true
+        choose()
+    }
+
     fun clip(key: String): VisibleVideoPlayer? = clips[key]
 
     fun report(key: String, url: String, bounds: Rect, height: Float, mime: String? = null, note: com.vitorpamplona.quartz.nip01Core.core.Event? = null, preview: String? = null) {
@@ -79,7 +100,7 @@ class VisibleVideos(private val context: Context, private val resources: MediaSt
         // Playing edge clips retain their decoder until fully out of view. Three slots cover
         // the previous/current/next layout without unbounded decoders for a stack of tiny videos.
         val retained = available.filter { clips[it]?.started == true }
-        val wanted = (retained + available).distinct().take(3)
+        val wanted = if (batterySaver) available.take(1) else (retained + available).distinct().take(3)
         val center = available.firstOrNull { it in wanted }
         val plan = listOfNotNull(center) + wanted.filter { it != center }
         if (plan == planned && selectionJob?.isActive == true) return
@@ -135,6 +156,7 @@ class VisibleVideos(private val context: Context, private val resources: MediaSt
         if (!open) choose()
     }
     fun close() {
+        context.unregisterReceiver(powerChanges)
         closed = true; scope.cancel()
         clips.values.toList().forEach { it.close() }; clips.clear(); candidates.clear()
         fullscreenPlayer = null

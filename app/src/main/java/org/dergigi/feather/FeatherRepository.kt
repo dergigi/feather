@@ -301,6 +301,10 @@ class FeatherRepository(context: Context) {
     @Volatile private var profileAuthors: List<String> = emptyList()
     @Volatile private var openedReference: NostrContent.Reference? = null
     private var discoveryJob: Job? = null
+    private val discoveryWake = Channel<Unit>(Channel.CONFLATED)
+    private val relayHealthChanged = java.util.concurrent.atomic.AtomicBoolean(false)
+    private val categoryChanges = java.util.concurrent.atomic.AtomicBoolean(false)
+    private var categoryRetry: Job? = null // owned by snapshotMutex
     fun readingNotes(ids: List<String>) {
         val bounded = ids.distinct().take(32)
         if (bounded == visibleIds) return
@@ -320,8 +324,24 @@ class FeatherRepository(context: Context) {
     private val unavailableUntil = java.util.concurrent.ConcurrentHashMap<String, Long>()
     private fun healthy(url: String) = (unavailableUntil[Protocol.relay(url) ?: url] ?: 0) <= android.os.SystemClock.elapsedRealtime()
     private fun unavailable(url: String) {
-        if (active) unavailableUntil[Protocol.relay(url) ?: url] = android.os.SystemClock.elapsedRealtime() + 120_000
+        if (!active) return
+        val previous = unavailableUntil.put(Protocol.relay(url) ?: url, android.os.SystemClock.elapsedRealtime() + 120_000)
+        if (previous == null) relayHealthChanged.set(true)
+        discoveryWake.trySend(Unit)
     }
+    private fun relayAvailable(url: String) {
+        if (unavailableUntil.remove(Protocol.relay(url) ?: url) != null) {
+            relayHealthChanged.set(true)
+            discoveryWake.trySend(Unit)
+        }
+    }
+
+    private fun needsSeedRotation() = state.value.let { s ->
+        s.connected.isEmpty() || (s.publicKey != null && relayLists[s.publicKey] == null)
+    }
+
+    private fun needsEmbedRotation() = embeddedIds.any { it !in state.value.embedded }
+
     private var inserts = 0
     private val listener = object : SubscriptionListener {
         override suspend fun onEvent(event: Event, isLive: Boolean, relay: NormalizedRelayUrl, forFilters: List<Filter>?) {
@@ -329,7 +349,7 @@ class FeatherRepository(context: Context) {
         }
         override fun onEose(relay: NormalizedRelayUrl, forFilters: List<Filter>?) {
             threadProgress.completed(relay.url, forFilters)
-            unavailableUntil.remove(Protocol.relay(relay.url) ?: relay.url)
+            relayAvailable(relay.url)
             if (viewingNotifications && forFilters?.any { it.authors == null && it.tags?.get("p") == listOf(state.value.publicKey) && it.kinds?.any { kind -> kind in notificationKinds } == true } == true)
                 _state.update { it.copy(notificationsLoading = false) }
             if (forFilters?.any { it.kinds?.any { kind -> kind in profileKinds } == true } == true) _state.update { it.copy(loading = false) }
@@ -358,10 +378,13 @@ class FeatherRepository(context: Context) {
         if (_state.value.publicKey == null) prefs.edit().remove("pubkey").remove("signer").apply()
         client.addConnectionListener(object : RelayConnectionListener {
             override fun onConnected(relay: IRelayClient, pingMillis: Int, compressed: Boolean) {
-                unavailableUntil.remove(Protocol.relay(relay.url.url) ?: relay.url.url)
+                relayAvailable(relay.url.url)
                 _state.update { it.copy(connected = it.connected + relay.url.url, error = null) }
             }
-            override fun onDisconnected(relay: IRelayClient) { _state.update { it.copy(connected = it.connected - relay.url.url) } }
+            override fun onDisconnected(relay: IRelayClient) {
+                _state.update { it.copy(connected = it.connected - relay.url.url) }
+                if (active && state.value.connected.isEmpty()) discoveryWake.trySend(Unit)
+            }
             override fun onCannotConnect(relay: IRelayClient, errorMessage: String) {
                 unavailable(relay.url.url)
                 _state.update { it.copy(connected = it.connected - relay.url.url) }
@@ -504,19 +527,30 @@ class FeatherRepository(context: Context) {
         discoveryJob?.cancel()
         discoveryJob = scope.launch {
             ready.await()
-            var ticks = 0
+            var nextRotation = android.os.SystemClock.elapsedRealtime() + 30_000
             while (isActive && active) {
+                if (!relayHealthChanged.get() && unavailableUntil.isEmpty() && !needsSeedRotation() && !needsEmbedRotation()) {
+                    discoveryWake.receive()
+                    nextRotation = android.os.SystemClock.elapsedRealtime() + 30_000
+                    continue
+                }
                 delay(10_000)
                 if (!active) break
                 val now = android.os.SystemClock.elapsedRealtime()
-                unavailableUntil.entries.removeIf { it.value <= now }
-                // Try another seed batch while an identity's relay list remains undiscovered.
-                if (++ticks % 3 == 0 && (state.value.connected.isEmpty() || (state.value.publicKey != null && relayLists[state.value.publicKey] == null))) {
-                    seedOffset = (seedOffset + 4) % RelayDefaults.seeds.size
+                val expired = unavailableUntil.entries.removeIf { it.value <= now }
+                var reroute = relayHealthChanged.getAndSet(false) || expired
+                if (now >= nextRotation) {
+                    if (needsSeedRotation()) {
+                        seedOffset = (seedOffset + 4) % RelayDefaults.seeds.size
+                        reroute = true
+                    }
+                    if (needsEmbedRotation()) {
+                        embeddedSeedOffset = (embeddedSeedOffset + 2) % RelayDefaults.seeds.size
+                        reroute = true
+                    }
+                    nextRotation = now + 30_000
                 }
-                if (ticks % 3 == 0 && embeddedIds.any { it !in state.value.embedded }) embeddedSeedOffset = (embeddedSeedOffset + 2) % RelayDefaults.seeds.size
-                changed.tryEmit(Unit) // Retry deferred optional work without waiting for a new relay event.
-                subscribeFeed()
+                if (reroute) subscribeFeed()
             }
         }
     }
@@ -688,6 +722,7 @@ class FeatherRepository(context: Context) {
     @Synchronized
     private fun subscribeFeed(refreshSelectedFeed: Boolean = false) {
         if (!active) return
+        if (needsSeedRotation() || needsEmbedRotation()) discoveryWake.trySend(Unit)
         updateRoutingPool()
         viewedHashtag?.let { client.subscribe("hashtag", hashtagFilters(it, author = viewedHashtagAuthor, tab = selectedHashtagTab), listener) }
         val s = _state.value
@@ -1114,6 +1149,7 @@ class FeatherRepository(context: Context) {
             if (history) olderEvents = (olderEvents + event).distinctBy { it.id }
                 .sortedWith(compareByDescending<Event> { it.createdAt }.thenBy { it.id }).takeLast(600)
         }
+        if (event.kind in profileKinds || event.kind in listOf(5, 10000)) categoryChanges.set(true)
         if (event.kind == 5 && event.pubKey == state.value.publicKey) {
             reactionDeletions.put(event, accepted = true)
             refreshDeletedReactions()
@@ -1313,6 +1349,8 @@ class FeatherRepository(context: Context) {
         val discoveryKey = feedAuthors to mutedAuthors
         val discoveryNow = android.os.SystemClock.elapsedRealtime()
         if (feedDiscoveryKey != discoveryKey || discoveryNow - feedDiscoveryAt >= 5_000) {
+            categoryChanges.set(false)
+            categoryRetry?.cancel()
             val discoveredFeed = mutex.withLock {
                 db.query<Event>(profileKinds.flatMap { kind -> Filter(kinds = listOf(kind), authors = feedAuthors, limit = 80).activityFilters() } +
                     Filter(kinds = listOf(1, 1111), authors = feedAuthors, limit = 80).podcastTagFilters() + recipeFilter(80))
@@ -1327,6 +1365,12 @@ class FeatherRepository(context: Context) {
             }
             feedDiscoveryKey = discoveryKey
             feedDiscoveryAt = discoveryNow
+        } else if (active && categoryChanges.get() && categoryRetry?.isActive != true) {
+            val remaining = 5_000 - (discoveryNow - feedDiscoveryAt)
+            categoryRetry = scope.launch {
+                delay(remaining)
+                if (active && categoryChanges.get()) changed.tryEmit(Unit)
+            }
         }
     }
 
@@ -1605,6 +1649,7 @@ class FeatherRepository(context: Context) {
         val readingChanged = references != refs || profileAuthors != authors || packsChanged
         references = refs
         embeddedIds = quoteIds + addressRefs.map { it.id }
+        if (active && needsEmbedRotation()) discoveryWake.trySend(Unit)
         profileAuthors = authors
         if (key != _state.value.publicKey || profile != viewedProfile || tab != profileTab || hashtag != viewedHashtag || hashtagAuthor != viewedHashtagAuthor || hashtagTab != selectedHashtagTab || thread != viewedThread || ancestorLimit != threadAncestorLimit || requestedParent != threadRequestedParent || feed != selectedFeed || feedCeiling != feedUntil || profileCeiling != profileUntil || profileCount != profileLimit || hashtagCeiling != hashtagUntil || hashtagCount != hashtagLimit) { changed.tryEmit(Unit); return }
         emojiPackRequests = packs

@@ -4,6 +4,12 @@ All notable changes are documented here, following [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [1.22.0] - 2026-12-13
+
+### Changed
+- Stop refreshing a stationary feed on a ten-second timer. Relay recovery and pending discovery still retry.
+- Limit inline feed video to the clip nearest the center while Android Battery Saver is on.
+
 ## [1.21.0] - 2026-12-13
 
 ### Added
