@@ -2443,3 +2443,8 @@ Confirmed the Eurosky getBlob URL shown in the report returns HTTP 200 and image
 - Verified build 264 from tag `v1.22.0` at `396f91851c4ecabc3b15c65f4a8d9d470b27a5a1` on GitHub and both GRASP hosts. The optimized release built successfully. Battery impact and runtime switching between one and three video players have not been measured on a device.
 - Verified the release certificate and launcher artwork. The signed APK matches the GitHub asset digest and the copy downloaded from Zapstore, SHA-256 `5ae8d918289cb2af21569cb5b3d1dc7d6a24d9917c848583d032009633aa4c40`.
 - Verified the public Zapstore listing, release event `073f8c07ce00b6fc0c5f02fbafb927a95018343fee836d6aaa3e4d266c8b25de`, and asset event `d263702eb87509bf57c791185703b82609eef4c17ec1b151ca873c35cbd0e18d`.
+
+## 1.22.1 release — 2026-12-14
+
+- Verified build 265 from tag `v1.22.1` at `54401aafb7831fead7fb850e6dc43e8aaa050954` on GitHub and both GRASP hosts. The optimized APK includes the eHagaki artwork and license. Matching was checked against the upstream client tag. On-device appearance remains unverified.
+- Verified the release certificate, extracted launcher artwork, and GitHub asset digest. Signed APK SHA-256 `0650e9065ccc2329b41a23bc6f9023c20ba0f9d08fc104eeeafaeaec729435d0`.
