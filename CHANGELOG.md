@@ -4,6 +4,11 @@ All notable changes are documented here, following [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [1.22.1] - 2026-12-14
+
+### Fixed
+- Notes posted with eHagaki now show its postage-stamp icon. Tap the icon or client name to open eHagaki.
+
 ## [1.22.0] - 2026-12-13
 
 ### Changed

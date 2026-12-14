@@ -18,6 +18,7 @@ Transparent monochrome marks use the theme's muted text color. Detailed logos us
 | Coracle | `coracle`, `coracle.social` | [Source and notice](../app/src/main/assets/client-icons/coracle.txt) |
 | Damus | `damus`, `damus.io` | [Source and notice](../app/src/main/assets/client-icons/damus.txt) |
 | Ditto | `ditto`, `ditto.pub` | [Source and notice](../app/src/main/assets/client-icons/ditto.txt) |
+| eHagaki | `ehagaki`, `lokuyow.github.io/ehagaki` | [Source and notice](../app/src/main/assets/client-icons/ehagaki.txt) |
 | Flotilla | `flotilla`, `flotilla.social` | [Source and notice](../app/src/main/assets/client-icons/flotilla.txt) |
 | Fountain | `fountain`, `fountain.fm` | [Source and notice](../app/src/main/assets/client-icons/fountain.txt) |
 | Gossip | `gossip` | [Source and notice](../app/src/main/assets/client-icons/gossip.txt) |
@@ -64,6 +65,7 @@ Verified on 2026-10-21. [Source evidence and exact coordinates](client-links.jso
 | Damus | Website | https://damus.io/ |
 | Ditto | In-app Zapstore listing | https://ditto.pub |
 | Feather | In-app Zapstore listing | https://feather.dergigi.com/ |
+| eHagaki | Official website | https://lokuyow.github.io/ehagaki/ |
 | Flotilla | In-app Zapstore listing | https://flotilla.social/ |
 | Fountain | In-app Zapstore listing | https://fountain.fm/app |
 | Gossip | Website | https://github.com/mikedilger/gossip |

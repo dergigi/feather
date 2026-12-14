@@ -30,6 +30,7 @@ private val clientIcons: Map<String, ClientIcon> = buildMap {
     add(R.drawable.client_coracle, false, "https://coracle.social", "32267:97c70a44366a6535c145b333f973ea86dfdc2d7a99da618c40c64705ad98e322:social.coracle.app", "coracle", "coracle.social")
     add(R.drawable.client_damus, false, "https://damus.io/", null, "damus", "damus.io")
     add(R.drawable.client_ditto, true, "https://ditto.pub", "32267:781a1527055f74c1f70230f10384609b34548f8ab6a0a6caa74025827f9fdae5:pub.ditto.app", "ditto", "ditto.pub")
+    add(R.drawable.client_ehagaki, false, "https://lokuyow.github.io/ehagaki/", null, "ehagaki", "lokuyow.github.io/ehagaki")
     add(R.drawable.client_flotilla, false, "https://flotilla.social/", "32267:97c70a44366a6535c145b333f973ea86dfdc2d7a99da618c40c64705ad98e322:social.flotilla", "flotilla", "flotilla.social")
     add(R.drawable.client_fountain, false, "https://fountain.fm/app", "32267:6538925ebfb661f418d8c7d074bee2e8afd778701dd89070c2da936d571e55c3:fm.fountain.apps", "fountain", "fountain.fm")
     add(R.drawable.client_gossip, true, "https://github.com/mikedilger/gossip", null, "gossip")
