@@ -15,6 +15,7 @@ import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import androidx.media3.session.SessionCommand
+import androidx.media3.session.SessionError
 import androidx.media3.session.SessionResult
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
@@ -80,7 +81,7 @@ class VideoPlaybackService : MediaSessionService() {
                         backCommand.customAction -> if (engine.isCommandAvailable(Player.COMMAND_SEEK_BACK)) engine.seekBack()
                         forwardCommand.customAction -> if (engine.isCommandAvailable(Player.COMMAND_SEEK_FORWARD)) engine.seekForward()
                         speedCommand.customAction -> engine.setPlaybackSpeed(audioSpeeds[(audioSpeeds.indexOf(engine.playbackParameters.speed) + 1) % audioSpeeds.size])
-                        else -> return Futures.immediateFuture(SessionResult(SessionResult.RESULT_ERROR_NOT_SUPPORTED))
+                        else -> return Futures.immediateFuture(SessionResult(SessionError.ERROR_NOT_SUPPORTED))
                     }
                     return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
                 }

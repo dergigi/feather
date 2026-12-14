@@ -47,7 +47,7 @@ private fun plan(input: PrefetchInput): PrefetchPlan {
     fun images(event: Event): List<PrefetchImage> {
         val note = if (event.kind in listOf(6, 16)) input.embedded[repostTarget(event)?.id] ?: return emptyList() else event
         if (note.kind in listOf(3, 30000, 30617)) return emptyList()
-        if (note.kind == 30023) return listOfNotNull(MediaContent.mediaUrl(note.tagValue("image"))?.let { PrefetchImage(it, false) })
+        if (note.kind == 30023) return listOfNotNull(MediaContent.mediaUrl(note.tagValue("image"))?.let { PrefetchImage(it, false, small = !isRecipe(note)) })
         if (note.kind == 32267) return listOfNotNull(MediaContent.mediaUrl(note.tagValue("icon"))?.let { PrefetchImage(it, false, small = true) })
         return listOfNotNull(input.profiles[note.pubKey]?.picture?.let { PrefetchImage(it, true) },
             customReactionUrl(note)?.let { PrefetchImage(it, false, small = true) }) +
@@ -62,8 +62,9 @@ private fun plan(input: PrefetchInput): PrefetchPlan {
     val videoNotes = input.notes.filter { it.id in visibleIds } + ahead + behind
     val videoUrls = videoNotes.flatMap { event ->
         val note = if (event.kind in listOf(6, 16)) input.embedded[repostTarget(event)?.id] else event
-        if (note == null) emptyList() else {
-            val originals = listOf(note) + NostrContent.quotes(note).mapNotNull { input.embedded[it.id] }
+        // Article cards show their cover. Inline videos belong to the open reader.
+        if (note == null || note.kind == 30023) emptyList() else {
+            val originals = listOf(note) + NostrContent.quotes(note).mapNotNull { input.embedded[it.id]?.takeUnless { quoted -> quoted.kind == 30023 } }
             originals.flatMap { MediaContent.attachments(it).filter { it.kind == MediaContent.Kind.VIDEO }.map { it.url } }
         }
     }.distinct().filter { it !in input.playing }.take(3)

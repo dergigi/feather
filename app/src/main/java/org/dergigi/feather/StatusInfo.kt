@@ -56,7 +56,7 @@ internal fun StatusDetails(title: String, captured: String, onReport: (() -> Uni
             IconButton(onClick = {
                 val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                 clipboard.setPrimaryClip(ClipData.newPlainText("Feather status", captured))
-                if (android.os.Build.VERSION.SDK_INT < 33) Toast.makeText(context, context.getString(R.string.ui_copied), Toast.LENGTH_SHORT).show()
+                if (android.os.Build.VERSION.SDK_INT < 33) Toast.makeText(context, R.string.ui_copied, Toast.LENGTH_SHORT).show()
             }) { Icon(painterResource(R.drawable.copy), stringResource(R.string.ui_copy_details)) }
             }
         },

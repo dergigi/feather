@@ -256,4 +256,11 @@
     <string name="ui_upload_profile_order">プロフィールの順序を使用</string>
     <string name="ui_rebroadcast">再配信</string>
     <string name="ui_rebroadcast_done">ノートを再配信しました</string>
+    <string name="ui_photo_carousel">カルーセル</string>
+    <string name="ui_image_page">全%2$d枚中%1$d枚目</string>
+    <string name="ui_open_image_gallery">画像ギャラリーを開く</string>
+    <string name="ui_show_warning">警告を表示</string>
+    <string name="ui_show_information">お知らせを表示</string>
+    <string name="ui_collapse_message">メッセージを折りたたむ</string>
+    <string name="ui_dismiss_message">メッセージを閉じる</string>
 </resources>

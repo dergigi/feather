@@ -20,7 +20,7 @@ internal fun HidePhotoStatusBar(window: Window, hideNavigationBar: Boolean = fal
         val statusWasVisible = originalInsets?.isVisible(WindowInsetsCompat.Type.statusBars()) ?: true
         val navigationWasVisible = originalInsets?.isVisible(WindowInsetsCompat.Type.navigationBars()) ?: true
         val previousBehavior = controller.systemBarsBehavior
-        val previousCutout = if (Build.VERSION.SDK_INT >= 28) window.attributes.layoutInDisplayCutoutMode else 0
+        val previousCutout = if (Build.VERSION.SDK_INT >= 28) window.attributes.layoutInDisplayCutoutMode else null
         if (hideNavigationBar && Build.VERSION.SDK_INT >= 28) {
             window.attributes = window.attributes.apply {
                 layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
@@ -32,7 +32,7 @@ internal fun HidePhotoStatusBar(window: Window, hideNavigationBar: Boolean = fal
             controller.systemBarsBehavior = previousBehavior
             if (statusWasVisible) controller.show(WindowInsetsCompat.Type.statusBars())
             if (hideNavigationBar && navigationWasVisible) controller.show(WindowInsetsCompat.Type.navigationBars())
-            if (hideNavigationBar && Build.VERSION.SDK_INT >= 28) {
+            if (hideNavigationBar && Build.VERSION.SDK_INT >= 28 && previousCutout != null) {
                 window.attributes = window.attributes.apply { layoutInDisplayCutoutMode = previousCutout }
             }
         }

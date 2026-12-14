@@ -94,25 +94,33 @@ internal fun ArticleReadingTime(event: Event) {
 
 private data class ArticlePreviewModel(val title: String, val excerpt: String, val cover: String?)
 
+private val articlePreviews = android.util.LruCache<String, ArticlePreviewModel>(128)
+private val excerptSpaces = Regex("\\s+")
+
+private fun buildArticlePreview(event: Event): ArticlePreviewModel {
+    val raw = (event.tagValue("summary")?.takeIf { it.isNotBlank() } ?: event.content).take(2_000)
+    val excerpt = markdownDocument(markdownImage.replace(raw.withoutObjectMarkers(), ""),
+        TextStyle.Default, SpanStyle(), SpanStyle(), LinkInteractionListener { }).text
+        .replace(excerptSpaces, " ").trim()
+    val title = event.tagValue("title")?.withoutObjectMarkers()?.takeIf { it.isNotBlank() }
+        ?: event.content.lineSequence().firstOrNull { it.isNotBlank() }?.trimStart('#', ' ')?.take(160).orEmpty()
+    return ArticlePreviewModel(title, excerpt, MediaContent.mediaUrl(event.tagValue("image")))
+}
+
 /** A bounded, non-interactive excerpt keeps the entire preview a reliable article target. */
 @Composable
 private fun ArticlePreview(event: Event) {
     val bodyStyle = MaterialTheme.typography.bodyMedium
-    val model by produceState<ArticlePreviewModel?>(null, event.id, bodyStyle) {
-        value = withContext(Dispatchers.Default) {
-            val raw = (event.tagValue("summary")?.takeIf { it.isNotBlank() } ?: event.content).take(2_000)
-            val excerpt = markdownDocument(markdownImage.replace(raw.withoutObjectMarkers(), ""),
-                bodyStyle, SpanStyle(), SpanStyle(), LinkInteractionListener { }).text
-                .replace(Regex("\\s+"), " ").trim()
-            ArticlePreviewModel(event.tagValue("title")?.withoutObjectMarkers()?.takeIf { it.isNotBlank() }
-                ?: event.content.lineSequence().firstOrNull { it.isNotBlank() }?.trimStart('#', ' ')?.take(160).orEmpty(),
-                excerpt, MediaContent.mediaUrl(event.tagValue("image")))
+    val preview = key(event.id) {
+        val cached = remember { articlePreviews.get(event.id) }
+        produceState(cached) {
+            if (cached == null) value = withContext(Dispatchers.Default) {
+                buildArticlePreview(event).also { articlePreviews.put(event.id, it) }
+            }
         }
-    }
-    val preview = model
-    if (preview == null) Box(Modifier.fillMaxWidth().height(88.dp), contentAlignment = Alignment.CenterStart) {
-        CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-    } else if (!isRecipe(event)) {
+    }.value
+    if (preview == null) Spacer(Modifier.fillMaxWidth().height(88.dp))
+    else if (!isRecipe(event)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(preview.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium,

@@ -140,6 +140,8 @@ class MainActivity : ComponentActivity() {
             FeatherTheme { CopyableMessageHost(); FeatherApp(window, composerModel); PreviousCrashDialog(composerModel); IssueComposer(composerModel); AccountReportSheet(composerModel) }
         }
     }
+    // This public Activity callback must see Ctrl+Tab before Compose handles focus traversal.
+    @android.annotation.SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
         // Handle these before TextFields turn Tab into focus traversal. Dialogs own a
         // separate window, so never navigate the reader while a modal has focus.
@@ -625,11 +627,12 @@ internal fun FeatherReader(vm: FeatherViewModel, navigation: ReaderNavigation, e
             }, actions = {
                 if (screen == "profile" && profileKey != null) {
                     val pointer = Protocol.npub(profileKey)
+                    val chooserTitle = stringResource(R.string.ui_share_profile)
                     IconButton(onClick = {
                         context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
                             type = "text/plain"
                             putExtra(Intent.EXTRA_TEXT, "https://njump.to/$pointer")
-                        }, context.getString(R.string.ui_share_profile)))
+                        }, chooserTitle))
                     }, modifier = toolbarButtonSurface) { Icon(Icons.Default.Share, stringResource(R.string.ui_share_profile)) }
                     ReferenceOverflow(
                         identity = pointer, modifier = toolbarButtonSurface,
@@ -734,9 +737,7 @@ internal fun FeatherReader(vm: FeatherViewModel, navigation: ReaderNavigation, e
                 } }
                 // The selected note is handed off immediately; background filtering never blanks it.
                 val notes = if (screen == "thread") {
-                    // StateFlow already holds the handoff even if lifecycle collection resumes next frame.
-                    val current = vm.repo.state.value
-                    (current.threadNotes.takeIf { current.threadId == threadId } ?: entry.notes[profileTab]).orEmpty()
+                    (s.threadNotes.takeIf { s.threadId == threadId } ?: entry.notes[profileTab]).orEmpty()
                 } else preparedNotes.second
                 // Re-check retained/handoff state synchronously when a list changes. These are
                 // bounded in-memory key checks; no parsing, disk, or network work on main.

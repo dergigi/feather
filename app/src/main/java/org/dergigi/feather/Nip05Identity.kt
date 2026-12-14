@@ -97,7 +97,7 @@ private object IdentityLookup {
                                 val source = response.body.source()
                                 source.request(262_145)
                                 if (source.buffer.size > 262_144) throw OversizedIdentityRecord()
-                                val body = source.readUtf8().trimStart('﻿', ' ', '\t', '\r', '\n')
+                                val body = source.readUtf8().trimStart('\uFEFF', ' ', '\t', '\r', '\n')
                                 if (body.startsWith("<")) throw HtmlIdentityRecord()
                                 val names = JSONObject(body).optJSONObject("names")
                                 val mapped = names?.opt(identity.name) as? String

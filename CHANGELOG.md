@@ -4,6 +4,12 @@ All notable changes are documented here, following [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [1.22.2] - 2026-12-14
+
+### Fixed
+- Article cards reuse recent previews when scrolling back. Scrolling past an article no longer prepares videos from its body.
+- Added the missing Japanese labels for carousel images and notice controls.
+
 ## [1.22.1] - 2026-12-14
 
 ### Fixed

@@ -20,6 +20,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.MediaItem
@@ -32,7 +33,7 @@ import androidx.media3.ui.PlayerView
 internal fun ComposerVideoPreview(url: String, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    val resources = (context.applicationContext as FeatherApplication).media.resources.value
+    val resources by (context.applicationContext as FeatherApplication).media.resources.collectAsStateWithLifecycle()
     val player = remember(url, resources) {
         ExoPlayer.Builder(context).apply {
             resources?.let { setMediaSourceFactory(DefaultMediaSourceFactory(it.videoSource)) }
@@ -51,7 +52,7 @@ internal fun ComposerVideoPreview(url: String, onDismiss: () -> Unit) {
     }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Box(Modifier.fillMaxSize().background(Color.Black).safeDrawingPadding()) {
-            AndroidView(factory = { PlayerView(it).apply { this.player = player } },
+            AndroidView(factory = { PlayerView(it) }, update = { it.player = player },
                 modifier = Modifier.fillMaxSize(), onRelease = { it.player = null })
             IconButton(onClick = onDismiss, modifier = Modifier.align(Alignment.TopStart)) {
                 Icon(Icons.Default.Close, stringResource(R.string.ui_close_video_preview), tint = Color.White)

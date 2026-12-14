@@ -25,6 +25,7 @@ import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaSessionService
 import androidx.media3.session.CommandButton
 import androidx.media3.session.SessionCommand
+import androidx.media3.session.SessionError
 import androidx.media3.session.SessionResult
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
@@ -145,9 +146,9 @@ class AudioPlaybackService : MediaSessionService() {
                         }
                         heartCommand.customAction -> {
                             val owner = app.repository.state.value.publicKey
-                                ?: return Futures.immediateFuture(SessionResult(SessionResult.RESULT_ERROR_INVALID_STATE))
+                                ?: return Futures.immediateFuture(SessionResult(SessionError.ERROR_INVALID_STATE))
                             val token = app.audio.requestHeart(owner)
-                                ?: return Futures.immediateFuture(SessionResult(SessionResult.RESULT_ERROR_INVALID_STATE))
+                                ?: return Futures.immediateFuture(SessionResult(SessionError.ERROR_INVALID_STATE))
                             val intent = noteIntent(token)
                             // A tap on the player also completes the explicitly requested heart
                             // if Android requires unlocking before opening the signer flow.
@@ -158,10 +159,10 @@ class AudioPlaybackService : MediaSessionService() {
                                 }.toBundle() else null
                                 intent.send(this@AudioPlaybackService, 0, null, null, null, null, options)
                             } catch (_: PendingIntent.CanceledException) {
-                                return Futures.immediateFuture(SessionResult(SessionResult.RESULT_ERROR_INVALID_STATE))
+                                return Futures.immediateFuture(SessionResult(SessionError.ERROR_INVALID_STATE))
                             }
                         }
-                        else -> return Futures.immediateFuture(SessionResult(SessionResult.RESULT_ERROR_NOT_SUPPORTED))
+                        else -> return Futures.immediateFuture(SessionResult(SessionError.ERROR_NOT_SUPPORTED))
                     }
                     return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
                 }
