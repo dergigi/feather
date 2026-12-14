@@ -27,8 +27,9 @@ class ProtocolTest {
         listOf("ws://relay.example", "https://relay.example", "wss://user:pass@relay.example", "wss://relay.example/#fragment", "wss://", "wss://relay.example:99999").forEach { assertNull(it, Protocol.relay(it)) }
     }
     @Test fun mentionsDoNotTurnOriginalNotesIntoReplies() {
-        assertFalse(Protocol.isReply(event(tags = arrayOf(arrayOf("e", root, "", "mention")))))
-        assertTrue(Protocol.isReply(event(tags = arrayOf(arrayOf("e", root, "", "root")))))
+        assertFalse(Protocol.isReply(event(child, tags = arrayOf(arrayOf("e", root, "", "mention")))))
+        assertTrue(Protocol.isReply(event(child, tags = arrayOf(arrayOf("e", root, "", "root")))))
+        assertFalse(Protocol.isReply(event(child, tags = arrayOf(arrayOf("e", child, "", "root")))))
     }
     @Test fun contactParsingIgnoresMalformedTagsAndDeduplicates() {
         assertEquals(setOf(bob), Protocol.follows(event(tags = arrayOf(arrayOf("p", bob), arrayOf("p", bob), arrayOf("p"), arrayOf("p", "bad"), arrayOf("t", alice)))))

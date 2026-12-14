@@ -44,8 +44,9 @@ class MediaContentTest {
             assertTrue(MediaContent.videoBudget(mb) > MediaContent.imageBudget(mb))
         }
     }
-    @Test fun autoplayRequiresMostlyVisibleMediaWithinViewport() {
-        assertNull(MediaContent.visibleScore(900f, 1200f, 300f, 100f, 1000f))
+    @Test fun visibleClipsAreRankedByDistanceFromViewportCenter() {
+        assertNotNull(MediaContent.visibleScore(999f, 1299f, 300f, 100f, 1000f))
+        assertNull(MediaContent.visibleScore(1000f, 1300f, 300f, 100f, 1000f))
         assertNull(MediaContent.visibleScore(-400f, -100f, 300f, 100f, 1000f))
         assertNull(MediaContent.visibleScore(100f, 400f, 0f, 100f, 1000f))
         assertNotNull(MediaContent.visibleScore(300f, 600f, 300f, 100f, 1000f))

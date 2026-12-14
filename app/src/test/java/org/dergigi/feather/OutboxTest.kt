@@ -21,11 +21,12 @@ class OutboxTest {
         assertTrue(parsed.read.isEmpty())
         assertTrue(parsed.write.isEmpty())
     }
-    @Test fun RelayListsDeduplicateAndBoundEachDirection() {
-        val tags = (0..9).flatMap { listOf(arrayOf("r", "wss://r$it.example"), arrayOf("r", "wss://r$it.example/")) }
+    @Test fun relayListsCapReadsAndKeepAllDistinctWriteRelays() {
+        val relays = (0..9).map { "wss://r$it.example" }
+        val tags = relays.flatMap { listOf(arrayOf("r", it), arrayOf("r", "$it/")) }
         val parsed = list(*tags.toTypedArray())
-        assertEquals(4, parsed.write.size)
-        assertEquals(parsed.read, parsed.write)
+        assertEquals(relays.take(4), parsed.read)
+        assertEquals(relays, parsed.write)
     }
     @Test fun UnknownAndReadOnlyAuthorsFallBackWithoutDroppingAnyone() {
         val routes = Outbox.readRoutes(listOf("unknown", "readOnly", "unknown"), mapOf("readOnly" to list(arrayOf("r", "wss://in.example", "read"))), fallback)
