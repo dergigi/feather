@@ -2448,3 +2448,8 @@ Confirmed the Eurosky getBlob URL shown in the report returns HTTP 200 and image
 
 - Verified build 265 from tag `v1.22.1` at `54401aafb7831fead7fb850e6dc43e8aaa050954` on GitHub and both GRASP hosts. The optimized APK includes the eHagaki artwork and license. Matching was checked against the upstream client tag. On-device appearance remains unverified.
 - Verified the release certificate, extracted launcher artwork, and GitHub asset digest. Signed APK SHA-256 `0650e9065ccc2329b41a23bc6f9023c20ba0f9d08fc104eeeafaeaec729435d0`.
+
+## 1.22.2 release — 2026-12-14
+
+- GitHub CI passed the debug unit tests, Android lint and debug assembly for `ea84dcbbad1e34db04ce0491d3efdcff9ed294d3`. [CI run](https://github.com/dergigi/feather/actions/runs/49402252364)
+- Verified build 266, release certificate, launcher artwork and embedded source commit. The GitHub APK SHA-256 matches the signed local APK, `21f5ceaca7f8fce5751625d09821d8082f59a7035f8e118823e4b4b6dadc884d`. Verified the release tag on GitHub and both GRASP hosts. Article scrolling has not been measured on a device.
