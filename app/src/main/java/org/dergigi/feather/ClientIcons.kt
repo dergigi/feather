@@ -23,6 +23,7 @@ private val clientIcons: Map<String, ClientIcon> = buildMap {
         aliases.forEach { put(it, icon) }
     }
     add(R.drawable.feather, false, "https://feather.dergigi.com/", "32267:6e468422dfb74a5738702a8823b9b28168abab8655faacb6853cd0ee15deee93:org.dergigi.feather", "feather", "feather.dergigi.com")
+    add(R.drawable.feather, false, "https://github.com/dergigi/feather-desktop", null, "feather desktop")
     add(R.drawable.client_amethyst, true, "https://amethyst.social/", "32267:aa9047325603dacd4f8142093567973566de3b1e20a89557b728c3be4c6a844b:com.vitorpamplona.amethyst", "amethyst", "amethyst.social", "com.vitorpamplona.amethyst")
     add(R.drawable.client_amber, true, "https://github.com/greenart7c3/Amber", "32267:7579076d9aff0a4cfdefa7e2045f2486c7e5d8bc63bfc6b45397233e1bbfcb19:com.greenart7c3.nostrsigner", "amber", "com.greenart7c3.nostrsigner")
     add(R.drawable.client_ants, false, "https://ants.sh", "32267:6e468422dfb74a5738702a8823b9b28168abab8655faacb6853cd0ee15deee93:org.dergigi.ants", "ants", "ants android", "ants.sh")

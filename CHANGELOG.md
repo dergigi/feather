@@ -4,6 +4,9 @@ All notable changes are documented here, following [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+### Fixed
+- Note details show **Feather Desktop** in full with the feather icon. Tap the name to open the desktop project on GitHub.
+
 ## [1.22.2] - 2026-12-14
 
 ### Fixed

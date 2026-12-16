@@ -11,6 +11,7 @@ Transparent monochrome marks use the theme's muted text color. Detailed logos us
 | Client | Accepted names / domains | Asset notice and source |
 | --- | --- | --- |
 | Feather | `feather`, `feather.dergigi.com` | [Feather source](../app/src/main/res/drawable/feather.xml) |
+| Feather Desktop | `feather desktop` | [Feather source](../app/src/main/res/drawable/feather.xml) |
 | Amethyst | `amethyst`, `amethyst.social`, `com.vitorpamplona.amethyst` | [Source and notice](../app/src/main/assets/AMETHYST-ICON-LICENSE.txt) |
 | Amber | `amber`, `com.greenart7c3.nostrsigner` | [Source and notice](../app/src/main/assets/client-icons/amber.txt) |
 | Ants | `ants`, `ants android`, `ants.sh` | [Source and notice](../app/src/main/assets/client-icons/ants.txt) |

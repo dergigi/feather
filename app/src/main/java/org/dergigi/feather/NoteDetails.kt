@@ -37,11 +37,13 @@ internal fun NoteDetailsPanel(note: Event, state: FeedState, onReference: (Nostr
     val stream = remember(note.id, repository) { repository.noteDetails(note) }
     val details by stream.collectAsState(initial = null)
     val data = details
-    val client = remember(note.id) {
+    val declaredClient = remember(note.id) {
         note.tags.firstNotNullOfOrNull { tag ->
             if (tag.firstOrNull() == "client") tag.getOrNull(1)?.take(128)?.trim()?.takeIf { it.isNotBlank() } else null
         }
     }
+    val desktop = declaredClient.equals("Feather Desktop", ignoreCase = true)
+    val client = if (desktop) "Feather Desktop" else declaredClient
     val icon = remember(client) { clientIcon(client) }
     val clientGrayscale = remember { ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) }) }
     val clipboard = LocalClipboardManager.current
@@ -96,7 +98,7 @@ internal fun NoteDetailsPanel(note: Event, state: FeedState, onReference: (Nostr
         }
         val relays = data?.relays.orEmpty()
         if (relays.isNotEmpty() || client != null) BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val clientMaxWidth = maxWidth * .45f
+            val clientMaxWidth = maxWidth * (if (desktop) .75f else .45f)
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 if (relays.isNotEmpty()) Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
@@ -118,7 +120,7 @@ internal fun NoteDetailsPanel(note: Event, state: FeedState, onReference: (Nostr
                         if (app != null) onReference(app) else context.openWebLink(icon.website)
                     } else Modifier), verticalAlignment = Alignment.CenterVertically) {
                     Text(client, style = MaterialTheme.typography.labelSmall, color = muted,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        maxLines = if (desktop) Int.MAX_VALUE else 1, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false).padding(end = 4.dp, top = 4.dp, bottom = 4.dp))
                     Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
                         if (icon != null) Image(painterResource(icon.drawable), stringResource(R.string.ui_posted_from_client),
