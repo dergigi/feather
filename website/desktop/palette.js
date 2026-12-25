@@ -133,16 +133,25 @@ function setupPalette() {
     select(matches.length ? 0 : -1);
   }
 
+  const trigger = document.querySelector('.palette-search');
+  const field = trigger.querySelector('input');
+  let active = false;
   function open() {
-    input.value = '';
+    // The browser restores focus to the field before firing close.
+    // Ignore that focus event so Escape can dismiss the palette.
+    if (active) return;
+    active = true;
+    input.value = field.value;
+    field.value = '';
     palette.showModal();
     search();
   }
 
-  for (const button of document.querySelectorAll('.palette-open')) {
-    button.hidden = false;
-    button.addEventListener('click', open);
-  }
+  palette.addEventListener('close', () => { active = false; });
+  field.addEventListener('focus', open);
+  field.addEventListener('click', open);
+  field.addEventListener('input', open);
+  trigger.hidden = false;
   for (const dialog of [palette, preview]) {
     dialog.querySelector('button').addEventListener('click', () => dialog.close());
     dialog.addEventListener('click', event => {

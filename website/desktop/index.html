@@ -32,7 +32,6 @@
     <p class="lead">The same experience that you know and love from <a href="/">Android</a>, now on desktop.</p>
     <div class="actions">
       <a class="button" href="#download">Get Feather <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 18v3h16v-3"/></svg></a>
-      <button class="palette-open" type="button" aria-haspopup="dialog" hidden>Try the command palette <kbd>?</kbd></button>
       <a class="text-link" href="#keys">Vim-style navigation ↓</a>
     </div>
     <p class="fine"><a href="#omarchy">Omarchy &amp; Arch Linux</a> · <a href="#macos">macOS</a> · <a href="#windows">Windows</a></p>
@@ -61,18 +60,22 @@
       <h2 id="keys-title">Vim-style navigation</h2>
       <p>Press <strong>J</strong> to move down the feed and <strong>K</strong> to go back up. Hit <strong>Enter</strong> to open a thread beside the feed. <strong>Esc</strong> takes you back to the same note.</p>
       <p>Try the command palette here. Press <strong>?</strong>, type “open thread” and hit <strong>Enter</strong> to see it in Feather.</p>
-      <div class="actions">
-        <button class="palette-open" type="button" aria-haspopup="dialog" hidden>Command palette <kbd>Ctrl</kbd><kbd>K</kbd></button>
-        <a class="text-link" href="https://github.com/dergigi/feather-desktop/blob/master/docs/guide/keys.md">All keybindings ↗</a>
-      </div>
+      <a class="text-link" href="https://github.com/dergigi/feather-desktop/blob/master/docs/guide/keys.md">All keybindings ↗</a>
     </div>
-    <div class="shortcut-grid">
-      <div><span class="keys"><kbd>J</kbd><kbd>K</kbd></span><span>Next or previous note</span></div>
-      <div><span class="keys"><kbd>Enter</kbd><kbd>Esc</kbd></span><span>Open or close a thread</span></div>
-      <div class="directions"><span class="keys"><kbd>H</kbd><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd></span><span>Left, down, up, right in Photos</span></div>
-      <div><span class="keys"><kbd>F</kbd></span><span>Full-screen photo or video</span></div>
-      <div><span class="keys"><kbd>N</kbd><kbd>R</kbd></span><span>Write a note or reply</span></div>
-      <div><span class="keys"><kbd>Alt</kbd> + <kbd>F</kbd></span><span>Expand or restore a column</span></div>
+    <div>
+      <label class="palette-search" hidden>
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <input type="text" aria-label="Search actions or keys" placeholder="Search actions or keys" aria-haspopup="dialog" aria-controls="palette" autocomplete="off" spellcheck="false">
+        <kbd aria-hidden="true">Ctrl+K</kbd>
+      </label>
+      <div class="shortcut-grid">
+        <div><span class="keys"><kbd>J</kbd><kbd>K</kbd></span><span>Next or previous note</span></div>
+        <div><span class="keys"><kbd>Enter</kbd><kbd>Esc</kbd></span><span>Open or close a thread</span></div>
+        <div class="directions"><span class="keys"><kbd>H</kbd><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd></span><span>Left, down, up, right in Photos</span></div>
+        <div><span class="keys"><kbd>F</kbd></span><span>Full-screen photo or video</span></div>
+        <div><span class="keys"><kbd>N</kbd><kbd>R</kbd></span><span>Write a note or reply</span></div>
+        <div><span class="keys"><kbd>Alt</kbd> + <kbd>F</kbd></span><span>Expand or restore a column</span></div>
+      </div>
     </div>
   </section>
 

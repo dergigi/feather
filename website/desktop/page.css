@@ -62,10 +62,15 @@ code { user-select:all; font-size:14px; line-height:1.6; overflow-wrap:anywhere 
   .keyboard-section .shortcut-grid { grid-template-columns:1fr }
 }
 
-.palette-open { display:inline-flex; align-items:center; gap:6px; background:transparent; color:var(--blue); font-size:14px; font-weight:550; padding:6px 0 }
-.palette-open:hover { color:var(--ink) }
-.palette-open kbd, .binding kbd { min-width:26px; height:26px; padding:3px 6px; border-radius:6px; border-bottom-width:2px; font-size:12px; white-space:nowrap }
-.palette-open kbd:first-child { margin-left:4px }
+.palette-search { display:flex; align-items:center; gap:10px; padding:0 14px; margin-bottom:28px; color:var(--muted); background:var(--paper); border:1px solid var(--line); border-radius:12px; cursor:text }
+.palette-search .icon { width:20px }
+.palette-search input { width:0; flex:1; min-width:0; height:50px; border:0; padding:0; outline:none; background:transparent; color:var(--ink); font-size:16px }
+.palette-search input::placeholder { color:var(--muted) }
+.palette-search:focus-within { outline:2px solid var(--sky) }
+.palette-search kbd, .binding kbd { min-width:26px; height:26px; padding:3px 6px; border-radius:6px; border-bottom-width:2px; font-size:12px; white-space:nowrap }
+@media(max-width:390px) {
+  .palette-search kbd { display:none }
+}
 body:has(dialog[open]) { overflow:hidden }
 dialog { width:min(620px,94vw); max-width:none; padding:0; border:1px solid var(--line); background:var(--paper); color:var(--ink); border-radius:20px; box-shadow:0 24px 80px #06141d4d }
 dialog::backdrop { background:#05121c99 }
