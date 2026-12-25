@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Feather Desktop — Nostr with nothing in the way.</title>
-  <meta name="description" content="Read Nostr in columns, browse photos full screen and reply from the keyboard. Get Feather Desktop for Omarchy, Arch Linux, macOS or Windows.">
+  <meta name="description" content="Read Nostr with Vim-style keys, browse cached photo grids and watch videos full screen. Feather Desktop runs on Arch Linux, macOS and Windows.">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0e171c" media="(prefers-color-scheme: dark)">
@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="/desktop/page.css">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Feather Desktop">
-  <meta property="og:description" content="Read Nostr in columns, browse photos full screen and reply from the keyboard.">
+  <meta property="og:description" content="The same experience that you know and love from Android, now on desktop. Navigate Nostr with Vim-style keys and open photos and videos full screen.">
   <meta property="og:url" content="https://feather.dergigi.com/desktop">
   <meta property="og:image" content="https://feather.dergigi.com/desktop/reading.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -29,43 +29,59 @@
 <main id="main">
   <section class="intro wrap" aria-labelledby="title">
     <h1 id="title">Feather <span>Desktop</span></h1>
-    <p class="lead">Read Nostr in one column or five. Open a thread beside your feed and keep your place in both.</p>
+    <p class="lead">The same experience that you know and love from <a href="/">Android</a>, now on desktop.</p>
     <div class="actions">
       <a class="button" href="#download">Get Feather <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 18v3h16v-3"/></svg></a>
-      <a class="text-link" href="https://github.com/dergigi/feather-desktop">Source on GitHub ↗</a>
+      <a class="text-link" href="#keys">Vim-style shortcuts ↓</a>
     </div>
     <p class="fine"><a href="#omarchy">Omarchy &amp; Arch Linux</a> · <a href="#macos">macOS</a> · <a href="#windows">Windows</a></p>
   </section>
 
   <figure class="showcase wrap">
     <div class="views" role="group" aria-label="Desktop screenshots">
-      <a href="/desktop/reading.png" aria-current="true" data-alt="Zaps, highlights, articles, replies and reposts in five columns" data-caption="Widen the window to fit more feeds. Use Ctrl+← and Ctrl+→ to move between columns.">
+      <a href="/desktop/reading.png" aria-current="true" data-alt="Zaps, highlights, articles, replies and reposts in five columns" data-caption="Your Android feeds, side by side. Switch columns with Ctrl+← and Ctrl+→.">
         <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M9 4v16M15 4v16"/></svg>Columns
       </a>
-      <a href="/desktop/gallery.webp" data-alt="The photo grid expanded to fill the window" data-caption="Press Alt+F to expand Photos, then move through the grid with H, J, K and L.">
+      <a href="/desktop/gallery.webp" data-alt="The photo grid expanded to fill the window" data-caption="Move through Photos with H, J, K and L. Press Enter to open a photo full screen.">
         <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="m3 16 5-5 6 6 3-3 4 4"/><circle cx="16" cy="8" r="1.5"/></svg>Gallery
       </a>
-      <a href="/desktop/feeds.png" data-alt="Search, notifications, posts, photos and playing videos side by side" data-caption="Visible videos play on mute. Press Space to pause or resume the selected video.">
+      <a href="/desktop/feeds.png" data-alt="Search, notifications, posts, photos and playing videos side by side" data-caption="Press F to watch a video full screen. Space pauses it. Press F again to return to the feed.">
         <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 9v6l5-3Z"/></svg>Media
       </a>
     </div>
     <a class="screen" href="/desktop/reading.png" target="_blank" rel="noopener" title="Open full-size screenshot">
       <img src="/desktop/reading.png" width="1916" height="1050" fetchpriority="high" alt="Zaps, highlights, articles, replies and reposts in five columns">
     </a>
-    <figcaption aria-live="polite">Widen the window to fit more feeds. Use Ctrl+← and Ctrl+→ to move between columns.</figcaption>
+    <figcaption aria-live="polite">Your Android feeds, side by side. Switch columns with Ctrl+← and Ctrl+→.</figcaption>
   </figure>
 
   <section class="keyboard-section wrap" id="keys" aria-labelledby="keys-title">
     <div>
-      <h2 id="keys-title">Keyboard shortcuts</h2>
-      <p>Press <strong>?</strong> to open the command palette. Type what you want to do, pick a match and press Enter.</p>
+      <h2 id="keys-title">Vim-style navigation</h2>
+      <p>Press <strong>J</strong> to move down the feed and <strong>K</strong> to go back up. Hit <strong>Enter</strong> to open a thread beside the feed. <strong>Esc</strong> takes you back to the same note.</p>
+      <p>Forget a shortcut? Press <strong>?</strong> and type what you want to do.</p>
       <a class="text-link" href="https://github.com/dergigi/feather-desktop/blob/master/docs/guide/keys.md">All shortcuts ↗</a>
     </div>
     <div class="shortcut-grid">
       <div><span class="keys"><kbd>J</kbd><kbd>K</kbd></span><span>Next or previous note</span></div>
       <div><span class="keys"><kbd>Enter</kbd><kbd>Esc</kbd></span><span>Open or close a thread</span></div>
+      <div class="directions"><span class="keys"><kbd>H</kbd><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd></span><span>Left, down, up, right in Photos</span></div>
+      <div><span class="keys"><kbd>F</kbd></span><span>Full-screen photo or video</span></div>
       <div><span class="keys"><kbd>N</kbd><kbd>R</kbd></span><span>Write a note or reply</span></div>
       <div><span class="keys"><kbd>Alt</kbd> + <kbd>F</kbd></span><span>Expand or restore a column</span></div>
+    </div>
+  </section>
+
+  <section class="highlights wrap" aria-label="Reading and performance">
+    <div>
+      <h2>Full-screen photos and video</h2>
+      <p>Press <strong>F</strong> on a note to open its photo or video full screen. In a video, use the arrow keys to skip ten seconds or change the volume.</p>
+      <p>Reading an article? Press <strong>Alt+F</strong> to give it the whole window. Press it again to bring your other feeds back.</p>
+    </div>
+    <div>
+      <h2>Faster feeds and photos</h2>
+      <p>Feather shows recent posts from your cache first. You can start reading while it loads the rest of your feed.</p>
+      <p>As you scroll through Photos, Feather prepares the next rows of thumbnails and saves them on your computer. When you come back, the grid can fill in without downloading the originals again.</p>
     </div>
   </section>
 
@@ -89,14 +105,14 @@
       <a class="text-link" href="https://github.com/dergigi/feather-desktop/releases/latest">Downloads &amp; checksums ↗</a>
     </div>
     <div class="setup">
-      <div><h3>Sign in with your phone</h3><p>Scan the QR code in Feather with Amber or another NIP-46 signer. Your private key stays in the signer.</p></div>
+      <div><h3>Sign in with your phone</h3><p>Scan the QR code in Feather with Amber or another NIP-46 signer. Your private key stays in the signer. You can sync notification filters, sensitive content and proof-of-work settings with Feather on Android.</p></div>
       <div><h3>Zap with your wallet</h3><p>Press <strong>W</strong> to connect a wallet via Nostr Wallet Connect. Press <strong>Z</strong> to send 21 sats or <strong>Shift+Z</strong> to choose an amount.</p></div>
     </div>
   </section>
 </main>
 <footer class="wrap">
   <span>Made by <a href="https://dergigi.com">Gigi</a>.</span>
-  <nav aria-label="Footer"><a href="/">Feather for Android</a><a href="https://github.com/dergigi/feather-desktop/tree/master/docs/guide">User guide</a><a href="https://github.com/dergigi/feather-desktop/issues">Issues</a></nav>
+  <nav aria-label="Footer"><a href="/">Feather for Android</a><a href="https://github.com/dergigi/feather-desktop/tree/master/docs/guide">User guide</a><a href="https://github.com/dergigi/feather-desktop/issues">Issues</a><a href="https://github.com/dergigi/feather-desktop">Source on GitHub</a></nav>
 </footer>
 </body>
 </html>

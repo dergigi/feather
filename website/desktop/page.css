@@ -2,6 +2,7 @@
 .intro h1 { font-size:clamp(46px,7vw,92px); line-height:1.04 }
 .intro h1 span, .platform small a, .keyboard-section .text-link { color:var(--blue) }
 .intro .lead { max-width:490px; margin:21px auto 24px; text-wrap:balance }
+.intro .lead a:hover { color:var(--blue); text-decoration:underline }
 .intro .actions { justify-content:center }
 .intro .fine { margin:14px auto 0 }
 .intro .fine a { display:inline-block; padding:6px 3px; margin-block:-6px; color:var(--blue) }
@@ -19,6 +20,10 @@ figcaption { margin-top:26px; font-size:14px; line-height:1.6; color:var(--muted
 .keyboard-section p { color:var(--muted); margin:18px 0; max-width:350px }
 .keyboard-section .keys { align-items:center }
 .keyboard-section .keys kbd:first-child { min-width:42px }
+.highlights { display:grid; grid-template-columns:1fr 1fr; gap:64px; max-width:940px; margin-top:clamp(56px,7vw,90px) }
+.highlights h2 { font-size:clamp(28px,3vw,34px); margin-bottom:18px }
+.highlights p { color:var(--muted); margin:12px 0 0 }
+footer nav { flex-wrap:wrap }
 .install { max-width:940px; margin-block:clamp(64px,9vw,120px) }
 .install h2 { margin-bottom:44px }
 .platform { display:grid; grid-template-columns:2fr 3fr; align-items:center; gap:20px; padding:26px 0; border-top:1px solid var(--line) }
@@ -33,10 +38,13 @@ code { user-select:all; font-size:14px; line-height:1.6; overflow-wrap:anywhere 
 .setup p { margin:10px 0 0; color:var(--muted); font-size:15px }
 @media(max-width:850px) {
   .platform { grid-template-columns:1fr; gap:16px }
-  .setup { gap:28px }
+  .setup, .highlights { gap:28px }
+}
+@media(max-width:1050px) {
+  .keyboard-section .directions .keys kbd { min-width:30px; padding-inline:6px }
 }
 @media(max-width:600px) {
-  .setup { grid-template-columns:1fr }
+  .setup, .highlights { grid-template-columns:1fr }
   .intro .lead { font-size:16px }
   .intro .actions { gap:16px }
   .views { gap:2px; margin-bottom:12px }
