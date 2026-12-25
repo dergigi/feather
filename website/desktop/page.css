@@ -4,6 +4,9 @@
 .intro .lead { max-width:490px; margin:21px auto 24px; text-wrap:balance }
 .intro .actions { justify-content:center }
 .intro .fine { margin:14px auto 0 }
+.intro .fine a { display:inline-block; padding:6px 3px; margin-block:-6px; color:var(--blue) }
+.intro .fine a:hover { text-decoration:underline; text-underline-offset:3px }
+.platform:target h3 { color:var(--blue) }
 .showcase { margin-block:clamp(32px,4vw,50px) clamp(56px,8vw,100px) }
 .views { display:flex; justify-content:center; gap:5px; margin-bottom:18px }
 .views a { display:flex; align-items:center; gap:8px; padding:11px 18px; font-size:14px; font-weight:550; border-radius:30px }
