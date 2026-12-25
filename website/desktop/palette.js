@@ -8,6 +8,21 @@ const preview = document.querySelector('#preview');
 
 const previews = new Map([
   ['Open thread', 'columns'],
+  ['Posts', 'feed'],
+  ['Photos', 'gallery'],
+  ['Open gallery from grid', 'gallery'],
+  ['Search profiles', 'profile-search'],
+  ['Notifications', 'notification-actions'],
+  ['Videos', 'live-video'],
+  ['Articles', 'article-quotes'],
+  ['Highlights', 'highlights'],
+  ['Voice', 'voice-note'],
+  ['Hashtags', 'hashtag'],
+  ['Zap activity', 'zap-activity'],
+  ['Open video, photos or first link', 'video'],
+  ['Show or hide note details', 'note-details'],
+  ['Translate note or selection offline', 'translation'],
+  ['Feather tracker', 'issues'],
   ['Settings', 'settings'],
   ['Reply', 'reply'],
   ['New note', 'mentions'],
@@ -31,7 +46,8 @@ function showPreview(entry) {
   keys(preview.querySelector('.binding'), entry.binding);
   const image = preview.querySelector('img');
   image.alt = entry.title + ' in Feather Desktop';
-  image.src = '/desktop/previews/' + previews.get(entry.title) + '.png';
+  const file = previews.get(entry.title);
+  image.src = file === 'gallery' ? '/desktop/gallery.webp' : '/desktop/previews/' + file + '.png';
   preview.showModal();
 }
 
@@ -39,29 +55,22 @@ function normalize(text) {
   return text.toLowerCase().trim().replace(/\s*\+\s*/g, '+').replaceAll('−', '-');
 }
 
-export function setupPalette(showScreen) {
+function setupPalette() {
   const commands = [];
-  function add(title, aliases, run) {
-    commands.push({ title, aliases, run, group: 'Website' });
-  }
+  const topics = palette.querySelector('.topics');
   for (const [group, rows] of Object.entries(bindings)) {
+    const button = document.createElement('button');
+    button.textContent = group;
+    button.addEventListener('click', () => {
+      input.value = group;
+      input.focus();
+      input.select();
+      search();
+    });
+    topics.append(button);
     for (const [binding, title] of rows) {
-      commands.push({ group, title, binding, run: previews.has(title) ? showPreview : null });
+      commands.push({ group, title, binding, available: previews.has(title) });
     }
-  }
-
-  add('Show photo gallery', 'images grid photos', () => showScreen(1));
-  add('Show columns', 'reading articles feeds', () => showScreen(0));
-  add('Show media', 'video feeds', () => showScreen(2));
-  for (const [title, aliases, id] of [
-    ['Vim-style navigation', 'keyboard keybindings hjkl', 'keys'],
-    ['Get Feather Desktop', 'download install', 'download'],
-    ['Install on Omarchy & Arch Linux', 'aur yay download', 'omarchy'],
-    ['Install on macOS', 'mac apple brew download', 'macos'],
-    ['Install on Windows', 'pc zip download', 'windows'],
-    ['Sign in and connect a wallet', 'amber signer nwc setup', 'setup']
-  ]) {
-    add(title, aliases, () => { location.hash = id; });
   }
 
   let matches = [];
@@ -78,42 +87,42 @@ export function setupPalette(showScreen) {
     }
     input.setAttribute('aria-activedescendant', row.id);
     row.setAttribute('aria-selected', 'true');
-    hint.textContent = !entry.run ? 'App only' : entry.binding ? '↵ Preview' : '↵ Run';
+    hint.textContent = entry.available ? '↵ Preview' : 'App only';
     row.scrollIntoView({ block: 'nearest', behavior: 'instant' });
   }
 
   function search() {
     const query = normalize(input.value);
+    topics.hidden = !!query;
     const words = query.split(/\s+/);
     const rank = entry => {
       const title = normalize(entry.title);
-      return title === query || normalize(entry.binding || '').split('|').includes(query)
+      return title === query || normalize(entry.binding).split('|').includes(query)
         ? 0 : title.startsWith(query) ? 1 : 2;
     };
     matches = commands.filter(entry => {
       if (!query) return true;
-      if (query.length === 1) return normalize(entry.binding || '').split('|').includes(query);
-      const text = normalize([entry.title, entry.binding, entry.aliases].join(' '));
+      if (query.length === 1) return normalize(entry.binding).split('|').includes(query);
+      const text = normalize([entry.title, entry.binding].join(' '));
       const topic = normalize(entry.group);
       return query === topic || words.every(word =>
         text.includes(word) || (words.length > 1 && topic.includes(word)));
     });
     // Match the desktop palette: runnable entries first, then app-only keys.
-    matches.sort((a, b) => Number(!!b.run) - Number(!!a.run) || (query ? rank(a) - rank(b) : 0));
+    matches.sort((a, b) => Number(b.available) - Number(a.available) || (query ? rank(a) - rank(b) : 0));
     const rows = matches.map((entry, index) => {
       const row = document.createElement('div');
       row.id = 'result-' + index;
       row.setAttribute('role', 'option');
       row.setAttribute('aria-selected', 'false');
-      if (!entry.run) row.setAttribute('aria-disabled', 'true');
+      if (!entry.available) row.setAttribute('aria-disabled', 'true');
       const name = document.createElement('span');
       name.textContent = entry.title;
       const topic = document.createElement('small');
-      topic.textContent = entry.run && entry.binding ? 'Preview' : entry.group;
+      topic.textContent = entry.group;
       const binding = document.createElement('span');
       binding.className = 'binding';
-      if (entry.binding) keys(binding, entry.binding);
-      else binding.textContent = '→';
+      keys(binding, entry.binding);
       row.append(name, topic, binding);
       return row;
     });
@@ -128,12 +137,6 @@ export function setupPalette(showScreen) {
     input.value = '';
     palette.showModal();
     search();
-  }
-
-  function run(entry) {
-    if (!entry?.run) return;
-    if (!entry.binding) palette.close();
-    entry.run(entry);
   }
 
   for (const button of document.querySelectorAll('.palette-open')) {
@@ -169,7 +172,7 @@ export function setupPalette(showScreen) {
     if (event.isComposing) return;
     if (event.key === 'Enter') {
       event.preventDefault();
-      if (!event.repeat) run(matches[selected]);
+      if (!event.repeat && matches[selected]?.available) showPreview(matches[selected]);
       return;
     }
     const step = Math.max(1, Math.floor(results.clientHeight / 48) - 1);
@@ -183,6 +186,8 @@ export function setupPalette(showScreen) {
     if (!row) return;
     input.focus({ preventScroll: true });
     select(Number(row.id.slice('result-'.length)));
-    run(matches[selected]);
+    if (matches[selected].available) showPreview(matches[selected]);
   });
 }
+
+setupPalette();

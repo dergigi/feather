@@ -6,7 +6,7 @@ All notable changes are documented here, following [Keep a Changelog](https://ke
 
 ### Added
 - The [Feather Desktop page](https://feather.dergigi.com/desktop) shows how to browse familiar Android feeds with Vim-style keys, open media full screen and install Feather on Linux, macOS or Windows.
-- Press `?` on the desktop page to search keybindings, preview commands or jump to installation instructions.
+- Press `?` on the desktop page to try Feather’s command palette. Search by action or key and press Enter to preview the app.
 
 ### Fixed
 - Note details show **Feather Desktop** in full with the feather icon. Tap the name to open the desktop project on GitHub.

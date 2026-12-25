@@ -32,7 +32,7 @@
     <p class="lead">The same experience that you know and love from <a href="/">Android</a>, now on desktop.</p>
     <div class="actions">
       <a class="button" href="#download">Get Feather <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 18v3h16v-3"/></svg></a>
-      <button class="palette-open" type="button" aria-haspopup="dialog" hidden>Command palette <kbd>?</kbd></button>
+      <button class="palette-open" type="button" aria-haspopup="dialog" hidden>Try the command palette <kbd>?</kbd></button>
       <a class="text-link" href="#keys">Vim-style navigation ↓</a>
     </div>
     <p class="fine"><a href="#omarchy">Omarchy &amp; Arch Linux</a> · <a href="#macos">macOS</a> · <a href="#windows">Windows</a></p>
@@ -60,9 +60,9 @@
     <div>
       <h2 id="keys-title">Vim-style navigation</h2>
       <p>Press <strong>J</strong> to move down the feed and <strong>K</strong> to go back up. Hit <strong>Enter</strong> to open a thread beside the feed. <strong>Esc</strong> takes you back to the same note.</p>
-      <p>Press <strong>?</strong> to open the command palette and type what you want to do.</p>
+      <p>Try the command palette here. Press <strong>?</strong>, type “open thread” and hit <strong>Enter</strong> to see it in Feather.</p>
       <div class="actions">
-        <button class="palette-open" type="button" aria-haspopup="dialog" hidden>Try it here <kbd>Ctrl</kbd><kbd>K</kbd></button>
+        <button class="palette-open" type="button" aria-haspopup="dialog" hidden>Command palette <kbd>Ctrl</kbd><kbd>K</kbd></button>
         <a class="text-link" href="https://github.com/dergigi/feather-desktop/blob/master/docs/guide/keys.md">All keybindings ↗</a>
       </div>
     </div>
@@ -124,8 +124,11 @@
     <input autofocus type="text" role="combobox" aria-label="Search actions or keys" placeholder="Search actions or keys" autocomplete="off" spellcheck="false" aria-expanded="true" aria-controls="results" aria-autocomplete="list" enterkeyhint="go">
     <button type="button" aria-label="Close command palette">×</button>
   </div>
-  <div id="results" role="listbox" aria-label="Commands and keybindings"></div>
-  <p class="empty" role="status" hidden>No matches</p>
+  <div class="palette-body">
+    <div class="topics" role="group" aria-label="Browse by topic"></div>
+    <div id="results" role="listbox" aria-label="Commands and keybindings"></div>
+    <p class="empty" role="status" hidden>No matches</p>
+  </div>
   <div class="palette-hint"><span>↑ ↓ Navigate</span><span class="action-hint"></span><span>Esc Back</span></div>
 </dialog>
 <dialog id="preview" aria-labelledby="preview-title">

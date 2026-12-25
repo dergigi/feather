@@ -1,4 +1,4 @@
-import { setupPalette } from './palette.js';
+import './palette.js';
 
 const views = [...document.querySelectorAll('.views a')];
 const screenLink = document.querySelector('.screen');
@@ -51,9 +51,3 @@ if (navigator.clipboard?.writeText) {
     command.append(copy);
   }
 }
-
-setupPalette(index => {
-  show(views[index]);
-  views[index].focus({ preventScroll: true });
-  document.querySelector('.showcase').scrollIntoView();
-});
