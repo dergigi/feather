@@ -4,6 +4,9 @@ All notable changes are documented here, following [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+### Added
+- The [Feather Desktop page](https://feather.dergigi.com/desktop) has screenshots, keyboard shortcuts and downloads for Linux, macOS and Windows.
+
 ### Fixed
 - Note details show **Feather Desktop** in full with the feather icon. Tap the name to open the desktop project on GitHub.
 
