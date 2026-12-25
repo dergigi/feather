@@ -1,0 +1,52 @@
+.intro { text-align:center; padding-top:clamp(26px,4vw,48px) }
+.intro h1 { font-size:clamp(46px,7vw,92px); line-height:1.04 }
+.intro h1 span, .platform small a, .keyboard-section .text-link { color:var(--blue) }
+.intro .lead { max-width:490px; margin:21px auto 24px; text-wrap:balance }
+.intro .actions { justify-content:center }
+.intro .fine { margin:14px auto 0 }
+.showcase { margin-block:clamp(32px,4vw,50px) clamp(56px,8vw,100px) }
+.views { display:flex; justify-content:center; gap:5px; margin-bottom:18px }
+.views a { display:flex; align-items:center; gap:8px; padding:11px 18px; font-size:14px; font-weight:550; border-radius:30px }
+.views a:hover { background:var(--mist) }
+.views [aria-current] { color:var(--blue); background:var(--switcher-selected) }
+.views svg { width:18px; height:18px }
+.screen { display:block; cursor:zoom-in; border-radius:16px; overflow:hidden; background:var(--dark); box-shadow:0 20px 50px -15px #132f4440,0 0 0 1px var(--line) }
+.screen img { width:100%; height:auto }
+figcaption { margin-top:26px; font-size:14px; line-height:1.6; color:var(--muted); text-align:center; text-wrap:balance }
+.keyboard-section p { color:var(--muted); margin:18px 0; max-width:350px }
+.keyboard-section .keys { align-items:center }
+.keyboard-section .keys kbd:first-child { min-width:42px }
+.install { max-width:940px; margin-block:clamp(64px,9vw,120px) }
+.install h2 { margin-bottom:44px }
+.platform { display:grid; grid-template-columns:2fr 3fr; align-items:center; gap:20px; padding:26px 0; border-top:1px solid var(--line) }
+.platform small { display:block; margin-top:8px; font-size:13px; font-weight:450; color:var(--muted); letter-spacing:0 }
+.platform small a:hover, .keyboard-section .text-link:hover { text-decoration:underline }
+.command { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 8px 8px 18px; min-height:54px; background:var(--mist); border-radius:12px; min-width:0 }
+code { user-select:all; font-size:14px; line-height:1.6; overflow-wrap:anywhere }
+.command button { padding:10px; background:var(--paper); border-radius:8px; color:var(--blue); font-size:13px; font-weight:600 }
+.command button:hover { color:var(--ink) }
+.install .fine { margin:8px 0 16px; font-size:13px }
+.setup { margin-top:64px; display:grid; grid-template-columns:1fr 1fr; gap:64px }
+.setup p { margin:10px 0 0; color:var(--muted); font-size:15px }
+@media(max-width:850px) {
+  .platform { grid-template-columns:1fr; gap:16px }
+  .setup { gap:28px }
+}
+@media(max-width:600px) {
+  .setup { grid-template-columns:1fr }
+  .intro .lead { font-size:16px }
+  .intro .actions { gap:16px }
+  .views { gap:2px; margin-bottom:12px }
+  .views a { padding:10px; gap:5px; font-size:13px }
+  .screen { border-radius:8px }
+  figcaption { margin-top:18px; font-size:13px }
+  .install .actions { gap:14px }
+  .keyboard-section .shortcut-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px 12px }
+  .keyboard-section { padding:26px 20px }
+  .keyboard-section .keys { gap:4px }
+  .keyboard-section .keys kbd { font-size:12px; padding:6px; height:36px }
+}
+@media(max-width:360px) {
+  .views svg { display:none }
+  .keyboard-section .shortcut-grid { grid-template-columns:1fr }
+}
