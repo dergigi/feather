@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
   <title>Feather Desktop — Nostr with nothing in the way.</title>
   <meta name="description" content="Read Nostr with Vim-style keys, browse cached photo grids and watch videos full screen. Feather Desktop runs on Arch Linux, macOS and Windows.">
   <meta name="color-scheme" content="light dark">
@@ -18,7 +18,7 @@
   <meta property="og:url" content="https://feather.dergigi.com/desktop">
   <meta property="og:image" content="https://feather.dergigi.com/desktop/reading.png">
   <meta name="twitter:card" content="summary_large_image">
-  <script defer src="/desktop/page.js"></script>
+  <script type="module" src="/desktop/page.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -32,12 +32,13 @@
     <p class="lead">The same experience that you know and love from <a href="/">Android</a>, now on desktop.</p>
     <div class="actions">
       <a class="button" href="#download">Get Feather <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 18v3h16v-3"/></svg></a>
+      <button class="palette-open" type="button" aria-haspopup="dialog" hidden>Command palette <kbd>?</kbd></button>
       <a class="text-link" href="#keys">Vim-style navigation ↓</a>
     </div>
     <p class="fine"><a href="#omarchy">Omarchy &amp; Arch Linux</a> · <a href="#macos">macOS</a> · <a href="#windows">Windows</a></p>
   </section>
 
-  <figure class="showcase wrap">
+  <figure class="showcase wrap" id="screens">
     <div class="views" role="group" aria-label="Desktop screenshots">
       <a href="/desktop/reading.png" aria-current="true" data-alt="Zaps, highlights, articles, replies and reposts in five columns" data-caption="Your Android feeds, side by side. Switch columns with Ctrl+← and Ctrl+→.">
         <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M9 4v16M15 4v16"/></svg>Columns
@@ -60,7 +61,10 @@
       <h2 id="keys-title">Vim-style navigation</h2>
       <p>Press <strong>J</strong> to move down the feed and <strong>K</strong> to go back up. Hit <strong>Enter</strong> to open a thread beside the feed. <strong>Esc</strong> takes you back to the same note.</p>
       <p>Press <strong>?</strong> to open the command palette and type what you want to do.</p>
-      <a class="text-link" href="https://github.com/dergigi/feather-desktop/blob/master/docs/guide/keys.md">All keybindings ↗</a>
+      <div class="actions">
+        <button class="palette-open" type="button" aria-haspopup="dialog" hidden>Try it here <kbd>Ctrl</kbd><kbd>K</kbd></button>
+        <a class="text-link" href="https://github.com/dergigi/feather-desktop/blob/master/docs/guide/keys.md">All keybindings ↗</a>
+      </div>
     </div>
     <div class="shortcut-grid">
       <div><span class="keys"><kbd>J</kbd><kbd>K</kbd></span><span>Next or previous note</span></div>
@@ -104,7 +108,7 @@
       <a class="text-link" href="https://github.com/dergigi/feather-desktop/blob/master/docs/guide/install.md">Installation guide ↗</a>
       <a class="text-link" href="https://github.com/dergigi/feather-desktop/releases/latest">Downloads &amp; checksums ↗</a>
     </div>
-    <div class="setup">
+    <div class="setup" id="setup">
       <div><h3>Sign in with your phone</h3><p>Scan the QR code in Feather with Amber or another NIP-46 signer. Your private key stays in the signer. You can sync notification filters, sensitive content and proof-of-work settings with Feather on Android.</p></div>
       <div><h3>Zap with your wallet</h3><p>Press <strong>W</strong> to connect a wallet via Nostr Wallet Connect. Press <strong>Z</strong> to send 21 sats or <strong>Shift+Z</strong> to choose an amount.</p></div>
     </div>
@@ -114,5 +118,23 @@
   <span>Made by <a href="https://dergigi.com">Gigi</a>.</span>
   <nav aria-label="Footer"><a href="/">Feather for Android</a><a href="https://github.com/dergigi/feather-desktop/tree/master/docs/guide">User guide</a><a href="https://github.com/dergigi/feather-desktop/issues">Issues</a><a href="https://github.com/dergigi/feather-desktop">Source on GitHub</a></nav>
 </footer>
+<dialog id="palette" aria-label="Command palette">
+  <div class="palette-bar">
+    <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+    <input autofocus type="text" role="combobox" aria-label="Search actions or keys" placeholder="Search actions or keys" autocomplete="off" spellcheck="false" aria-expanded="true" aria-controls="results" aria-autocomplete="list" enterkeyhint="go">
+    <button type="button" aria-label="Close command palette">×</button>
+  </div>
+  <div id="results" role="listbox" aria-label="Commands and keybindings"></div>
+  <p class="empty" role="status" hidden>No matches</p>
+  <div class="palette-hint"><span>↑ ↓ Navigate</span><span class="action-hint"></span><span>Esc Back</span></div>
+</dialog>
+<dialog id="preview" aria-labelledby="preview-title">
+  <div class="palette-bar">
+    <button type="button" aria-label="Back to commands">←</button>
+    <h3 id="preview-title"></h3>
+    <span class="binding"></span>
+  </div>
+  <img alt="">
+</dialog>
 </body>
 </html>
