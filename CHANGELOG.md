@@ -8,7 +8,7 @@ All notable changes are documented here, following [Keep a Changelog](https://ke
 
 ### Added
 - Tap Pay, then Confirm to pay a fixed-amount Lightning invoice through your connected NWC wallet. If the result is uncertain, Check status looks up the payment without sending it again.
-- Suspected spam replies appear in a separate section in threads and notifications. Tap the eye to reveal one reply. NSpam runs on-device using cached replies and skips you and accounts you follow.
+- Suspected spam replies appear in a separate section in threads and notifications. Tap the eye to reveal one reply. The nspam classifier runs on-device using cached replies and skips you and accounts you follow.
 
 ## [1.23.0] - 2026-12-28
 

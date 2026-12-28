@@ -14,7 +14,7 @@ Offline Translator public AIDL interface, Copyright (C) 2025 dic1911, used under
 Source: https://github.com/DavidVentura/offline-translator (2281d8d65fc5c195257c0b47fc6d768440f4c416).
 See app/src/main/assets/OFFLINE-TRANSLATOR-LICENSE.txt. Translation runs in the separately installed app.
 
-NSpam by Barry Deen, MIT license. See app/src/main/assets/NSPAM-LICENSE.txt.
+nspam by Barry Deen, MIT license. See app/src/main/assets/NSPAM-LICENSE.txt.
 Model documentation: https://huggingface.co/barrydeen/nspam
 Kotlin feature extraction, hashing, calibration and model assets adapted from
 https://github.com/barrydeen/wisp/tree/09e26e0e72b4d666218c742928b9e418bc331ea2/app/src/main

@@ -196,7 +196,7 @@ The full reaction picker automatically reads the connected account’s public ki
 
 ### Reply spam
 
-Use NSpam on up to ten recent kind-1 replies per author from the verified thread and notification snapshots. Score locally in the foreground with a single cancellable worker and a bounded score cache. At a score of 0.7 or higher, group suspected spam at the end with an eye toggle per reply. Keep existing mutes separate. Exempt the active account and its follows. Never fetch extra history or publish a mute based on classification.
+Use nspam on up to ten recent kind-1 replies per author from the verified thread and notification snapshots. Score locally in the foreground with a single cancellable worker and a bounded score cache. At a score of 0.7 or higher, group suspected spam at the end with an eye toggle per reply. Keep existing mutes separate. Exempt the active account and its follows. Never fetch extra history or publish a mute based on classification.
 
 ### Wallet and zaps
 
