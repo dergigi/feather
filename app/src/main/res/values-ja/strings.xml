@@ -26,6 +26,16 @@
     <string name="ui_invoice_sats">%1$s sats</string>
     <string name="ui_invoice_expired">期限切れ（%1$s）</string>
     <string name="ui_invoice_expires">有効期限：%1$s</string>
+    <string name="ui_invoice_pay">支払う</string>
+    <string name="ui_invoice_confirm">確定する</string>
+    <string name="ui_invoice_pay_amount">接続中のウォレットで%1$s satsを支払う</string>
+    <string name="ui_invoice_confirm_amount">%1$s satsの支払いを確定する</string>
+    <string name="ui_invoice_cancel">支払いをキャンセル</string>
+    <string name="ui_invoice_paid">支払い済み</string>
+    <string name="ui_invoice_check">状況を確認</string>
+    <string name="ui_invoice_failed">支払いに失敗しました。ウォレットをご確認ください。</string>
+    <string name="ui_invoice_uncertain">支払いを確認できません。ウォレットをご確認ください。</string>
+    <string name="ui_invoice_unavailable">支払い履歴を読み込めません。ウォレットをご確認ください。</string>
     <string name="ui_invoice_open">ライトニングウォレットで請求書を開く</string>
     <string name="ui_invoice_no_wallet">ライトニングウォレットを開けませんでした</string>
     <string name="ui_copy_lightning_address">Lightningアドレスをコピー</string>

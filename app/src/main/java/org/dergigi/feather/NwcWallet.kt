@@ -34,7 +34,8 @@ internal fun walletErrorReason(error: Exception): String = walletErrorText(
 /** Dedicated bounded NWC sockets. First connected relay handles the request; no automatic payment retry. */
 internal object NwcWallet {
     private val http = OkHttpClient.Builder().connectTimeout(10, TimeUnit.SECONDS).readTimeout(0, TimeUnit.SECONDS).build()
-    suspend fun request(connection: WalletConnection, method: String, params: JSONObject): JSONObject = withContext(Dispatchers.IO) {
+    suspend fun request(connection: WalletConnection, method: String, params: JSONObject,
+        beforeSend: (() -> Unit)? = null): JSONObject = withContext(Dispatchers.IO) {
         val signer = NostrSignerInternal(KeyPair(privKey = connection.secret))
         val inbox = Channel<Event>(64)
         val opened = Channel<WebSocket>(3)
@@ -122,6 +123,9 @@ internal object NwcWallet {
             requestId.set(event.id)
             responseSubscription.set(subscription)
             socket.send(subscription)
+            currentCoroutineContext().ensureActive()
+            beforeSend?.invoke()
+            currentCoroutineContext().ensureActive()
             if (!socket.send(JSONArray().put("EVENT").put(JSONObject(event.toJson())).toString()))
                 throw WalletFailure("Wallet relay disconnected", retryable = true)
             withTimeoutOrNull(if (method == "pay_invoice") 90_000 else 20_000) {

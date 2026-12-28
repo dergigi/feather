@@ -513,7 +513,9 @@ internal fun FeatherReader(vm: FeatherViewModel, navigation: ReaderNavigation, e
     }
     if (activePage) ProfileFollowConfirmation(vm)
     LaunchedEffect(activePage) { if (!activePage) avatarModeration.expanded = null }
-    CompositionLocalProvider(LocalAvatarModeration provides avatarModeration, LocalPollActions provides PollActions(votersVisible = vm.repo::pollVotersVisible) { note, choices ->
+    CompositionLocalProvider(
+        LocalInvoicePayments provides vm.takeIf { activePage && walletConnected && s.publicKey != null && connectedSigner?.pubKey == s.publicKey },
+        LocalAvatarModeration provides avatarModeration, LocalPollActions provides PollActions(votersVisible = vm.repo::pollVotersVisible) { note, choices ->
         if (s.publicKey == null) showAccount = true else vm.vote(note, choices)
     }, LocalReply provides { note ->
         if (s.publicKey == null) showAccount = true else vm.openReply(note)

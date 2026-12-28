@@ -36,10 +36,14 @@ internal class WalletConnection(val pubkey: String, val relays: List<String>, va
     }
 }
 
+// Reference identity changes on reconnect, wallet replacement and account changes.
+internal class WalletSession(val owner: String)
+
 /** Android Keystore wrapping, adapted from Boris. All methods are called on IO. */
 internal class WalletStore(context: Context) {
     private val prefs = context.getSharedPreferences("wallet", Context.MODE_PRIVATE)
     val connected = MutableStateFlow(false)
+    val session = MutableStateFlow<WalletSession?>(null)
     val confirmedPayments = MutableStateFlow<Map<String, Pair<String, String>>>(emptyMap())
     val recentAmounts = MutableStateFlow<Map<String, List<Long>>>(emptyMap())
     private fun confirmed(value: org.json.JSONObject): Pair<String, String>? {
@@ -67,10 +71,12 @@ internal class WalletStore(context: Context) {
     }
     private var account: String? = null
     @Synchronized fun selectAccount(owner: String?) {
+        session.value = null
         account = owner
         connected.value = false
         migrateConnection()
         connected.value = runCatching { owner != null && connection(owner)?.also { it.secret.fill(0) } != null }.getOrDefault(false)
+        if (owner != null && connected.value) session.value = WalletSession(owner)
     }
     fun load() {
         val saved = prefs.all.keys.filter { it.startsWith("payment:") }.mapNotNull { key ->
@@ -96,6 +102,7 @@ internal class WalletStore(context: Context) {
             "Saved wallet limit reached. Remove a wallet from another account first."
         }
         check(prefs.edit().putString(slot, seal(raw.trim())).commit()) { "Could not save wallet" }
+        session.value = WalletSession(owner)
         connected.value = true
     }
     @Synchronized fun disconnect() {
@@ -104,6 +111,7 @@ internal class WalletStore(context: Context) {
         migrateConnection()
         // Preserve payment journal, so reconnecting cannot accidentally repeat an uncertain payment.
         check(prefs.edit().remove("connection:$owner").commit()) { "Could not remove wallet connection" }
+        session.value = null
         connected.value = false
     }
     private fun migrateConnection() {
@@ -124,7 +132,9 @@ internal class WalletStore(context: Context) {
         if (entries.size >= 512 && "payment:$id" !in entries) {
             val settled = entries.firstOrNull { entry -> runCatching {
                 org.json.JSONObject(open(prefs.getString(entry, null)!!)).let { value ->
-                    value.optString("status") == "paid" && (!value.has("splitBatch") ||
+                    value.optString("status") == "paid" &&
+                        value.optLong("invoiceExpiry") <= System.currentTimeMillis() &&
+                        (!value.has("splitBatch") ||
                         payment(value.getString("splitBatch"))?.optString("status") == "paid")
                 }
             }.getOrDefault(false) }

@@ -63,6 +63,9 @@ internal fun invoiceHash(invoice: String, field: Char): String? {
     return result
 }
 
+internal enum class InvoiceStatus { READY, PENDING, PAID, UNAVAILABLE }
+private val definitiveRejections = setOf("UNAUTHORIZED", "RESTRICTED", "QUOTA_EXCEEDED", "INSUFFICIENT_BALANCE", "NOT_IMPLEMENTED", "RATE_LIMITED", "UNSUPPORTED_ENCRYPTION")
+
 internal class ZapWallet(context: Context) {
     val store = WalletStore(context)
     suspend fun details(owner: String, onDetails: (WalletDetails) -> Unit) = withContext(Dispatchers.IO) {
@@ -389,7 +392,7 @@ internal class ZapWallet(context: Context) {
             var recoveredByLookup = false
             val paid = try { NwcWallet.request(connection, "pay_invoice", JSONObject().put("invoice", invoice)) }
             catch (failure: WalletFailure) {
-                if (failure.code in setOf("UNAUTHORIZED", "RESTRICTED", "QUOTA_EXCEEDED", "INSUFFICIENT_BALANCE", "NOT_IMPLEMENTED", "RATE_LIMITED", "UNSUPPORTED_ENCRYPTION")) {
+                if (failure.code in definitiveRejections) {
                     paymentUncertain = false
                     store.forgetPayment(paymentId)
                 }
@@ -460,7 +463,67 @@ internal class ZapWallet(context: Context) {
     private fun settlementTime(result: JSONObject): Long? = result.opt("settled_at")?.toString()?.toLongOrNull()
         ?.takeIf { it > 0 && it <= System.currentTimeMillis() / 1000 + 300 }
 
-    private fun confirmedPayment(result: JSONObject, hash: String, sats: Long, lookup: Boolean = false): Boolean {
+    // Key by payment hash across notes and wallet reconnects. Direct invoices never
+    // have a note field, so they cannot become zap receipts or change zap presets.
+    private fun directId(owner: String, hash: String) = sha256("direct:$owner:$hash".toByteArray())
+
+    suspend fun invoiceStatus(session: WalletSession, invoice: NoteInvoice): InvoiceStatus = withContext(Dispatchers.IO) {
+        try {
+            val record = store.payment(directId(session.owner, invoice.hash))
+            when {
+                record == null -> InvoiceStatus.READY
+                record.optString("status") == "paid" -> InvoiceStatus.PAID
+                else -> InvoiceStatus.PENDING
+            }
+        } catch (_: Exception) { InvoiceStatus.UNAVAILABLE }
+    }
+
+    /** Called only by the explicit confirmation or status action, serialized by the wallet job. */
+    suspend fun payInvoice(session: WalletSession, invoice: NoteInvoice, checkOnly: Boolean) = withContext(Dispatchers.IO) {
+        check(store.session.value === session)
+        val sats = requireNotNull(invoice.sats)
+        require(parseNoteInvoice(invoice.encoded) == invoice)
+        val msats = sats.movePointRight(3).longValueExact()
+        val id = directId(session.owner, invoice.hash)
+        val previous = store.payment(id)
+        if (previous?.optString("status") == "paid") return@withContext
+        check(!checkOnly || previous != null)
+        val connection = requireNotNull(store.connection(session.owner))
+        try {
+            val record = previous ?: JSONObject().put("status", "pending").put("wallet", connection.pubkey)
+                .put("hash", invoice.hash).put("invoiceExpiry", invoice.expiresMillis)
+                .put("msats", msats)
+            check(record.getString("wallet") == connection.pubkey &&
+                record.getLong("msats") == msats) {
+                "Check the original payment in your wallet"
+            }
+            val params = JSONObject().put("invoice", invoice.encoded)
+            val paid = if (previous != null) null else try {
+                NwcWallet.request(connection, "pay_invoice", params) {
+                    check(store.session.value === session && System.currentTimeMillis() < invoice.expiresMillis)
+                    check(store.payment(id) == null)
+                    store.savePayment(id, record)
+                }
+            } catch (failure: WalletFailure) {
+                if (failure.code in definitiveRejections) store.forgetPayment(id)
+                if (failure.code != "NWC_TIMEOUT") throw failure
+                null
+            }
+            if (paid == null || !confirmedPayment(paid, invoice.hash, sats, lookup = false)) {
+                // A missing preimage or timeout can only lead to a read, never another pay request.
+                val status = NwcWallet.request(connection, "lookup_invoice", params)
+                check(status.optString("type") != "incoming" &&
+                    (status.isNull("state") || status.optString("state") in setOf("", "settled")) &&
+                    confirmedPayment(status, invoice.hash, sats, lookup = true)) { "Payment not confirmed" }
+            }
+            store.savePayment(id, record.put("status", "paid"))
+        } finally { connection.secret.fill(0) }
+    }
+
+    private fun confirmedPayment(result: JSONObject, hash: String, sats: Long, lookup: Boolean = false): Boolean =
+        confirmedPayment(result, hash, BigDecimal.valueOf(sats), lookup)
+
+    private fun confirmedPayment(result: JSONObject, hash: String, sats: BigDecimal, lookup: Boolean): Boolean {
         val value = (result.opt("preimage") as? String)?.trim().orEmpty()
         if (Regex("[a-fA-F0-9]{64}").matches(value)) {
             require(sha256(value.chunked(2).map { it.toInt(16).toByte() }.toByteArray()) == hash) { "Invalid payment confirmation: preimage does not match invoice payment hash" }
@@ -475,6 +538,6 @@ internal class ZapWallet(context: Context) {
             ((result.isNull("state") || state == "") && settlementTime(result) != null)
         val amount = result.opt("amount")?.toString()?.takeIf { it.length <= 64 }?.toBigDecimalOrNull()
         return lookup && settled && result.optString("payment_hash").equals(hash, ignoreCase = true) &&
-            amount?.compareTo(BigDecimal.valueOf(sats).multiply(BigDecimal.valueOf(1000))) == 0
+            amount?.compareTo(sats.movePointRight(3)) == 0
     }
 }

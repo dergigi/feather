@@ -29,6 +29,16 @@
     <string name="ui_invoice_sats">%1$s sats</string>
     <string name="ui_invoice_expired">Expired %1$s</string>
     <string name="ui_invoice_expires">Expires %1$s</string>
+    <string name="ui_invoice_pay">Pay</string>
+    <string name="ui_invoice_confirm">Confirm</string>
+    <string name="ui_invoice_pay_amount">Pay %1$s sats with the connected wallet</string>
+    <string name="ui_invoice_confirm_amount">Confirm payment of %1$s sats</string>
+    <string name="ui_invoice_cancel">Cancel payment</string>
+    <string name="ui_invoice_paid">Invoice paid</string>
+    <string name="ui_invoice_check">Check status</string>
+    <string name="ui_invoice_failed">Payment failed. Check your wallet.</string>
+    <string name="ui_invoice_uncertain">Payment unconfirmed. Check your wallet.</string>
+    <string name="ui_invoice_unavailable">Couldn’t read payment history. Check your wallet.</string>
     <string name="ui_invoice_open">Open invoice in a Lightning wallet</string>
     <string name="ui_invoice_no_wallet">Couldn’t open a Lightning wallet</string>
     <string name="ui_copy_lightning_address">Copy Lightning address</string>

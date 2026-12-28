@@ -292,6 +292,34 @@ class FeatherViewModel(application: Application) : AndroidViewModel(application)
         zapping.value = emptySet(); reacting.value = emptySet(); optimisticReactions.value = emptyMap()
     }
     private var walletJob: Job? = null
+    internal val invoiceInFlight = MutableStateFlow<String?>(null)
+    internal val invoiceRevision = MutableStateFlow(0L)
+
+    internal fun submitInvoice(session: WalletSession, invoice: NoteInvoice, checkOnly: Boolean) {
+        if (signer.value?.pubKey != session.owner || state.value.publicKey != session.owner ||
+            wallet.store.session.value !== session || walletBusy.value || zapping.value.isNotEmpty()) return
+        if (!checkOnly && System.currentTimeMillis() >= invoice.expiresMillis) return
+        walletBusy.value = true
+        invoiceInFlight.value = invoice.hash
+        walletJob = viewModelScope.launch {
+            val app = getApplication<Application>()
+            try {
+                wallet.payInvoice(session, invoice, checkOnly)
+                AppMessages.show(app.getString(R.string.ui_invoice_paid), style = AppMessages.Style.INFO)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                val status = wallet.invoiceStatus(session, invoice)
+                val label = if (status == InvoiceStatus.READY) R.string.ui_invoice_failed else R.string.ui_invoice_uncertain
+                AppMessages.show(app.getString(label), walletErrorReason(failure))
+            } finally {
+                invoiceRevision.update { it + 1 }
+                invoiceInFlight.value = null
+                walletBusy.value = false
+            }
+        }
+    }
+
     fun connectWallet(raw: String) {
         val identity = signer.value ?: return
         if (walletBusy.value || zapping.value.isNotEmpty()) return
