@@ -250,12 +250,16 @@ internal fun conversation(target: String, focus: Event, events: List<Event>, fil
                 first = parent!!; seen += parent.id
             }
         }
-    var firstMuted = true
-    mutedReplies.forEach { reply ->
-        if (reply.id !in used && rows.size < 320) {
+    for (reason in listOf(ThreadGap.MUTED, ThreadGap.SPAM)) {
+        var first = true
+        for (reply in mutedReplies) {
+            if (reply.id in used || rows.size >= 320 || concealedReason(reply) != reason) continue
             val start = rows.size
             branch(reply, quiet = true)
-            if (firstMuted && rows.size > start) { rows[start] = rows[start].copy(mutedTailStart = rows[start].gap == ThreadGap.MUTED); firstMuted = false }
+            if (first && rows.getOrNull(start)?.gap == reason) {
+                rows[start] = rows[start].copy(mutedTailStart = true)
+                first = false
+            }
         }
     }
     return Conversation(target, rows, missing.values.take(8), deleted)

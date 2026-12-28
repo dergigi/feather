@@ -247,7 +247,9 @@ class FeatherRepository(context: Context) {
     private val eventIdPattern = Regex("[0-9a-f]{64}")
     @Volatile private var active = false
     private var notificationTimeout: Job? = null
-    @Volatile private var viewingNotifications = false
+    private val notificationsVisible = MutableStateFlow(false)
+    private val viewingNotifications get() = notificationsVisible.value
+    internal val replySpam = NSpamFilter(context.applicationContext.assets)
     private var profileRestoreJob: Job? = null
     private val profileRestoreGeneration = java.util.concurrent.atomic.AtomicLong()
     @Volatile private var viewedProfile: String? = null
@@ -435,6 +437,10 @@ class FeatherRepository(context: Context) {
                 if (viewedHashtag != null) { restoreHashtagCache(); hashtagRestoreJob?.join() }
                 else if (viewedProfile != null) { restoreProfileCache(); profileRestoreJob?.join() }
             }
+        }
+        scope.launch {
+            ready.await()
+            replySpam.watch(state, foregroundActive, notificationsVisible) { threadChanges.tryEmit(Unit) }
         }
         scope.launch { ready.await(); threadChanges.sample(150).collect { refreshConversation() } }
         scope.launch {
@@ -788,7 +794,7 @@ class FeatherRepository(context: Context) {
     /** Notifications use only the active account’s bounded inbox subscription. */
     fun viewNotifications(show: Boolean) {
         if (viewingNotifications == show) return
-        viewingNotifications = show
+        notificationsVisible.value = show
         if (show) refreshNotifications()
         else { notificationTimeout?.cancel(); client.unsubscribe("notifications"); _state.update { it.copy(notificationsLoading = false) } }
         scope.launch { ready.await(); changed.tryEmit(Unit); if (active) subscribeFeed() }
@@ -1336,7 +1342,10 @@ class FeatherRepository(context: Context) {
             } == true
         }.map { it.id }.toSet()
         rememberDeleted(pool.values)
-        val spam = suspectedReplySpam(pool.values, state.value.following + listOfNotNull(request.account))
+        val trusted = state.value.followedAccounts + listOfNotNull(request.account)
+        val flagged = replySpam.ids.value
+        val spam = suspectedReplySpam(pool.values, trusted) + pool.values.asSequence()
+            .filter { it.id in flagged && it.pubKey !in trusted }.map { it.id }
         var view = conversation(id, focus, pool.values.toList(), filter, deleted + state.value.deletedNotes, request.expanded, ancestorLimit, spam)
         // A tapped branch gap gets a slot in the existing eight-parent lookup budget.
         if (requestedParent != null && view.rows.any { it.gap == ThreadGap.MISSING && it.reference?.id == requestedParent.id }) {

@@ -1573,7 +1573,7 @@ private fun ConcealedConversationNote(row: ConversationRow, profiles: Map<String
     val rail = MaterialTheme.colorScheme.outlineVariant
     val label = if (spam) stringResource(R.string.ui_suspected_spam) else if (muted) "Reply from a muted account" else "Note deleted by its author"
     Column {
-        if (row.mutedTailStart) Text(stringResource(R.string.ui_muted_replies), Modifier.padding(start = 24.dp, top = 20.dp, bottom = 4.dp),
+        if (row.mutedTailStart) Text(stringResource(if (spam) R.string.ui_suspected_spam else R.string.ui_muted_replies), Modifier.padding(start = 24.dp, top = 20.dp, bottom = 4.dp),
             style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     Column(Modifier.fillMaxWidth().drawBehind {
         val x = if (layoutDirection == LayoutDirection.Rtl) size.width - 42.dp.toPx() else 42.dp.toPx()

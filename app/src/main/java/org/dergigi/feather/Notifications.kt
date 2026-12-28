@@ -30,6 +30,7 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -210,7 +211,8 @@ internal fun NotificationsPage(vm: FeatherViewModel, navigation: ReaderNavigatio
     val media = (context.applicationContext as FeatherApplication).media
     val resources by media.resources.collectAsStateWithLifecycle()
     val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateFlow.collectAsState()
-    val visiblePreviews = remember(previews, filter, query, state.profiles, pendingMutes) {
+    val spamIds by vm.repo.replySpam.ids.collectAsStateWithLifecycle()
+    val visiblePreviews = remember(previews, filter, query, state.profiles, pendingMutes, spamIds, state.followedAccounts) {
         previews.filter { item ->
             val profile = state.profiles[item.actor]
             !filter.hides(item.event) && item.actor !in filter.authors && item.actor !in pendingMutes &&
@@ -218,7 +220,15 @@ internal fun NotificationsPage(vm: FeatherViewModel, navigation: ReaderNavigatio
                     profile?.name?.contains(query, ignoreCase = true) == true ||
                     profile?.username?.contains(query, ignoreCase = true) == true ||
                     profile?.nip05?.contains(query, ignoreCase = true) == true)
+        }.let { rows ->
+            if (spamIds.isEmpty()) rows else {
+                val (spam, ordinary) = rows.partition { it.event.id in spamIds && it.actor !in state.followedAccounts }
+                ordinary + spam
+            }
         }
+    }
+    val firstSpam = remember(visiblePreviews, spamIds, state.followedAccounts) {
+        visiblePreviews.firstOrNull { it.event.id in spamIds && it.actor !in state.followedAccounts }?.event?.id
     }
     LaunchedEffect(visiblePreviews) {
         if (visiblePreviews.none { it.event.id == muteRow }) muteRow = null
@@ -339,6 +349,20 @@ internal fun NotificationsPage(vm: FeatherViewModel, navigation: ReaderNavigatio
                     }
                 }
                 items(visiblePreviews, key = { it.event.id }) { item ->
+                    if (item.event.id in spamIds && item.actor !in state.followedAccounts) {
+                        var revealed by rememberSaveable(owner, item.event.id) { mutableStateOf(false) }
+                        if (item.event.id == firstSpam) Text(stringResource(R.string.ui_suspected_spam),
+                            Modifier.padding(start = 24.dp, top = 20.dp, bottom = 4.dp),
+                            style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Row(Modifier.padding(start = 18.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(painterResource(R.drawable.spam), stringResource(R.string.ui_suspected_spam),
+                                Modifier.size(48.dp).padding(12.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .65f))
+                            IconToggleButton(checked = revealed, onCheckedChange = { revealed = it }) {
+                                Icon(painterResource(R.drawable.reveal), stringResource(if (revealed) R.string.ui_hide_this_reply else R.string.ui_show_this_reply))
+                            }
+                        }
+                        if (!revealed) return@items
+                    }
                     val profile = state.profiles[item.actor]
                     val name = profile?.name ?: item.actor?.let(FeatherRepository::shortKey) ?: "Anonymous"
                     val tint = when(item.event.kind) { 9735 -> Color(0xFFFFB300); 9321 -> Color(0xFFC084FC); else -> MaterialTheme.colorScheme.primary }

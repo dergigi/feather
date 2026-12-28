@@ -4,6 +4,9 @@ All notable changes are documented here, following [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+### Added
+- Suspected spam replies appear in a separate section in threads and notifications. Tap the eye to reveal one reply. NSpam runs on-device using cached replies and skips you and accounts you follow.
+
 ## [1.23.0] - 2026-12-28
 
 ### Added

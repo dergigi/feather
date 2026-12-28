@@ -191,7 +191,7 @@
     <string name="ui_show_note_details">ノートの詳細を表示</string>
     <string name="ui_zap_split">指定されたZapの分配</string>
     <string name="ui_posted_from_client">投稿元のクライアント</string>
-    <string name="ui_suspected_spam">重複スパムの疑い</string>
+    <string name="ui_suspected_spam">スパムの疑い</string>
     <string name="ui_open_client">%1$sを開く</string>
     <string name="ui_mute_account">%1$sをミュート</string>
     <string name="ui_muted_accounts">ミュート中のアカウント</string>

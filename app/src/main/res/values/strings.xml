@@ -194,7 +194,7 @@
     <string name="ui_show_note_details">Show note details</string>
     <string name="ui_zap_split">Declared zap split</string>
     <string name="ui_posted_from_client">Posted from client</string>
-    <string name="ui_suspected_spam">Suspected duplicate spam</string>
+    <string name="ui_suspected_spam">Suspected spam</string>
     <string name="ui_open_client">Open %1$s</string>
     <string name="ui_mute_account">Mute %1$s</string>
     <string name="ui_muted_accounts">Muted accounts</string>
