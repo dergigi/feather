@@ -4,6 +4,8 @@ All notable changes are documented here, following [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [1.24.1] - 2026-12-28
+
 ### Changed
 - Lightning invoices keep the amount, expiry and wallet controls on one row when they fit. Confirm now stands out from Pay.
 
