@@ -4,22 +4,29 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.os.SystemClock
-import android.text.format.DateFormat
+import android.text.format.DateUtils
 import android.widget.Toast
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.constrainHeight
+import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -28,7 +35,6 @@ import com.vitorpamplona.quartz.lightning.LnInvoiceUtil
 import kotlinx.coroutines.delay
 import java.math.BigDecimal
 import java.text.NumberFormat
-import java.util.Date
 
 internal val LocalInvoicePayments = staticCompositionLocalOf<FeatherViewModel?> { null }
 
@@ -72,32 +78,62 @@ internal fun InvoiceCard(invoice: NoteInvoice) {
         invoice.sats?.let { NumberFormat.getNumberInstance(locale).apply { maximumFractionDigits = 3 }.format(it) }
     }
     val deadline = remember(expiry, locale, lifecycle) {
-        val date = Date(expiry)
-        DateFormat.getDateFormat(context).format(date) + " " + DateFormat.getTimeFormat(context).format(date)
+        DateUtils.formatDateTime(context, expiry,
+            DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH or DateUtils.FORMAT_SHOW_TIME)
     }
+    val expiryLabel = stringResource(if (expired) R.string.ui_invoice_expired else R.string.ui_invoice_expires, deadline)
     val vm = LocalInvoicePayments.current
     val session = vm?.wallet?.store?.session?.collectAsStateWithLifecycle()?.value
-    val direct = vm != null && session != null && amount != null
     Surface(
         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
-        shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceContainer
+        shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainer
     ) {
-        Column(Modifier.padding(8.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(painterResource(R.drawable.zap), null, tint = MaterialTheme.colorScheme.primary)
-                Column(Modifier.weight(1f).padding(horizontal = 8.dp)) {
-                    Text(if (amount == null) stringResource(R.string.ui_invoice)
-                        else stringResource(R.string.ui_invoice_sats, amount), style = MaterialTheme.typography.titleMedium)
-                    Text(stringResource(if (expired) R.string.ui_invoice_expired else R.string.ui_invoice_expires, deadline),
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                if (!direct && !expired) ExternalInvoiceButton(invoice)
+        if (vm != null && session != null && amount != null) {
+            key(invoice.encoded, session) {
+                ConnectedInvoice(vm, session, invoice, amount, expiryLabel, expired, lifecycle)
             }
-            if (vm != null && session != null && amount != null) {
-                key(invoice.encoded, session) {
-                    InvoicePaymentControls(vm, session, invoice, amount, expired, lifecycle)
-                }
+        } else {
+            InvoiceLayout(amount, expiryLabel, expired) {
+                if (!expired) ExternalInvoiceButton(invoice)
             }
+        }
+    }
+}
+
+@Composable
+private fun InvoiceLayout(amount: String?, subtitle: String, expired: Boolean, paid: Boolean = false,
+    actions: @Composable RowScope.() -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val accent = if (expired && !paid) colors.onSurfaceVariant else colors.primary
+    Layout(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), content = {
+        Row(Modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Box(Modifier.size(36.dp).background(accent.copy(alpha = .10f), CircleShape),
+                contentAlignment = Alignment.Center) {
+                if (paid) Icon(Icons.Default.Check, null, Modifier.size(20.dp), tint = accent)
+                else Icon(painterResource(R.drawable.zap), null, Modifier.size(22.dp), tint = accent)
+            }
+            Column {
+                Text(if (amount == null) stringResource(R.string.ui_invoice) else stringResource(R.string.ui_invoice_sats, amount),
+                    style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(subtitle, style = MaterialTheme.typography.bodySmall,
+                    color = if (paid) accent else colors.onSurfaceVariant)
+            }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically, content = actions)
+    }) { measurables, constraints ->
+        // Measure the full amount and the action group independently. Wrap the entire
+        // group when needed so neither a large amount nor a translated label gets clipped.
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val details = measurables[0].measure(loose)
+        val controls = measurables[1].measure(loose)
+        val required = details.width + (if (controls.width > 0) 8.dp.roundToPx() else 0) + controls.width
+        val width = constraints.constrainWidth(required)
+        val wrap = required > width
+        val height = if (wrap) details.height + 4.dp.roundToPx() + controls.height else maxOf(details.height, controls.height)
+        layout(width, constraints.constrainHeight(height)) {
+            details.placeRelative(0, if (wrap) 0 else (height - details.height) / 2)
+            controls.placeRelative(width - controls.width, if (wrap) height - controls.height else (height - controls.height) / 2)
         }
     }
 }
@@ -118,13 +154,13 @@ private fun ExternalInvoiceButton(invoice: NoteInvoice) {
         }
     }) {
         Icon(painterResource(R.drawable.open_external), stringResource(R.string.ui_invoice_open),
-            tint = MaterialTheme.colorScheme.primary)
+            Modifier.size(19.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
 @Composable
-private fun InvoicePaymentControls(vm: FeatherViewModel, session: WalletSession, invoice: NoteInvoice,
-    amount: String, expired: Boolean, lifecycle: Lifecycle.State) {
+private fun ConnectedInvoice(vm: FeatherViewModel, session: WalletSession, invoice: NoteInvoice,
+    amount: String, expiryLabel: String, expired: Boolean, lifecycle: Lifecycle.State) {
     val revision by vm.invoiceRevision.collectAsStateWithLifecycle()
     val sending by vm.invoiceInFlight.collectAsStateWithLifecycle()
     val busy by vm.walletBusy.collectAsStateWithLifecycle()
@@ -133,21 +169,20 @@ private fun InvoicePaymentControls(vm: FeatherViewModel, session: WalletSession,
         produceState<InvoiceStatus?>(null) { value = vm.wallet.invoiceStatus(session, invoice) }
     }
     val enabled = !busy && zaps.isEmpty() && lifecycle == Lifecycle.State.RESUMED
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.End) {
+    val subtitle = when (status) {
+        InvoiceStatus.PAID -> stringResource(R.string.ui_invoice_paid)
+        InvoiceStatus.PENDING -> stringResource(R.string.ui_invoice_uncertain)
+        InvoiceStatus.UNAVAILABLE -> stringResource(R.string.ui_invoice_unavailable)
+        else -> expiryLabel
+    }
+    InvoiceLayout(amount, subtitle, expired, paid = status == InvoiceStatus.PAID) {
         when {
-            sending == invoice.hash -> CircularProgressIndicator(Modifier.padding(12.dp).size(24.dp), strokeWidth = 2.dp)
-            status == InvoiceStatus.PAID -> Text(stringResource(R.string.ui_invoice_paid),
-                Modifier.padding(12.dp), color = MaterialTheme.colorScheme.primary)
+            sending == invoice.hash -> CircularProgressIndicator(Modifier.padding(14.dp).size(20.dp), strokeWidth = 2.dp)
             status == InvoiceStatus.PENDING -> {
-                Text(stringResource(R.string.ui_invoice_uncertain), Modifier.weight(1f).padding(start = 8.dp),
-                    style = MaterialTheme.typography.bodySmall)
                 TextButton(enabled = enabled, onClick = { vm.submitInvoice(session, invoice, checkOnly = true) }) {
                     Text(stringResource(R.string.ui_invoice_check))
                 }
             }
-            status == InvoiceStatus.UNAVAILABLE -> Text(stringResource(R.string.ui_invoice_unavailable),
-                Modifier.padding(8.dp), style = MaterialTheme.typography.bodySmall)
             status == InvoiceStatus.READY && !expired -> {
                 // Deliberately transient. Leaving the card, changing wallets or pausing disarms it.
                 var armedAt by remember(enabled, revision) { mutableStateOf<Long?>(null) }
@@ -167,7 +202,12 @@ private fun InvoicePaymentControls(vm: FeatherViewModel, session: WalletSession,
                 }
                 val description = stringResource(
                     if (armedAt == null) R.string.ui_invoice_pay_amount else R.string.ui_invoice_confirm_amount, amount)
-                Button(modifier = Modifier.widthIn(min = 112.dp).semantics { contentDescription = description },
+                val colors = MaterialTheme.colorScheme
+                Button(
+                    modifier = Modifier.widthIn(min = 84.dp).semantics { contentDescription = description },
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+                    colors = if (armedAt != null) ButtonDefaults.buttonColors() else ButtonDefaults.buttonColors(
+                        containerColor = colors.primary.copy(alpha = .14f), contentColor = colors.onPrimaryContainer),
                     enabled = enabled && !waiting, onClick = {
                         val now = SystemClock.elapsedRealtime()
                         val first = armedAt
