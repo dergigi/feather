@@ -2453,3 +2453,9 @@ Confirmed the Eurosky getBlob URL shown in the report returns HTTP 200 and image
 
 - GitHub CI passed the debug unit tests, Android lint and debug assembly for `ea84dcbbad1e34db04ce0491d3efdcff9ed294d3`. [CI run](https://github.com/dergigi/feather/actions/runs/49402252364)
 - Verified build 266, release certificate, launcher artwork and embedded source commit. The GitHub APK SHA-256 matches the signed local APK, `21f5ceaca7f8fce5751625d09821d8082f59a7035f8e118823e4b4b6dadc884d`. Verified the release tag on GitHub and both GRASP hosts. Article scrolling has not been measured on a device.
+
+## 1.23.0 release — 2026-12-28
+
+- [GitHub CI](https://github.com/dergigi/feather/actions/runs/52380925319) passed unit tests, Android lint and debug assembly for `ce9312520fcb375cd3e4d60462259d87708f6772`. Verified the release tag on GitHub and both GRASP hosts.
+- Verified build 267, embedded commit, launcher artwork and signing certificate SHA-256 `78fadad16ed2625151be59c4ad9b8ab24a96e9e4e454751f40623fa149c278cd`. The GitHub asset and Zapstore download match the signed APK SHA-256 `293baf97ad23fdf2dc16831250cb2d8f543109b46a4060bcd596f8b78526888c`.
+- Zapstore lists 1.23.0. Invoice appearance, expiry and wallet handoff remain unverified on a device.
