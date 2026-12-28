@@ -2465,3 +2465,9 @@ Confirmed the Eurosky getBlob URL shown in the report returns HTTP 200 and image
 - [GitHub CI](https://github.com/dergigi/feather/actions/runs/52386738180) passed unit tests, Android lint and debug assembly for `e063fb15b33b7b4dda0a749d770ae8b7f3e9b87b`. Verified the tag on GitHub and both GRASP hosts.
 - Verified build 268, embedded commit, launcher artwork, nspam asset and license, and signing certificate SHA-256 `78fadad16ed2625151be59c4ad9b8ab24a96e9e4e454751f40623fa149c278cd`. The GitHub asset and Zapstore download match the signed APK SHA-256 `41fcb435dfe4759d933e4ec1d66529813c90910d67cfa3417943a0bd509fd594`.
 - Zapstore lists 1.24.0. Spam classification, reveal controls and the NWC confirmation flow remain unverified on a device. No live payment was made.
+
+## 1.24.1 release — 2026-12-28
+
+- [GitHub CI](https://github.com/dergigi/feather/actions/runs/52391971634) passed unit tests, Android lint and debug assembly for `5b075a19acf459228d9121054e701e373f021a38`. Verified the tag on GitHub and both GRASP hosts.
+- Verified build 269, embedded commit, launcher artwork and signing certificate SHA-256 `78fadad16ed2625151be59c4ad9b8ab24a96e9e4e454751f40623fa149c278cd`. The GitHub and Zapstore downloads match the signed APK SHA-256 `fb3e9477020cc7340e99c907210f38d7612e0f0628814bea48726a3b4cd06084`.
+- Zapstore lists 1.24.1. Catalog epoch 7386 includes the release, APK and correct blue feather icon. The revised invoice layout and Pay to Confirm interaction remain unverified on a device. No live payment was made.
