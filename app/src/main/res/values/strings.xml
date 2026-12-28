@@ -25,6 +25,12 @@
     <string name="ui_close_issue_draft">Close issue draft</string>
     <string name="ui_close_video_preview">Close video preview</string>
     <string name="ui_connect_wallet">Connect wallet</string>
+    <string name="ui_invoice">Lightning invoice</string>
+    <string name="ui_invoice_sats">%1$s sats</string>
+    <string name="ui_invoice_expired">Expired %1$s</string>
+    <string name="ui_invoice_expires">Expires %1$s</string>
+    <string name="ui_invoice_open">Open invoice in a Lightning wallet</string>
+    <string name="ui_invoice_no_wallet">Couldn’t open a Lightning wallet</string>
     <string name="ui_copy_lightning_address">Copy Lightning address</string>
     <string name="ui_copy_nostr_reference">Copy Nostr reference</string>
     <string name="ui_copy_details">Copy details</string>

@@ -41,7 +41,7 @@ private data class PreviewLink(val url: String, val host: String, val youtube: Y
 private val webLinks = Regex("https?://[^\\s<>]+", RegexOption.IGNORE_CASE)
 private val nonPages = setOf("jpg", "jpeg", "png", "gif", "webp", "avif", "svg", "mp4", "m4v", "mov", "webm", "mp3", "wav", "ogg", "pdf", "zip", "apk")
 
-private data class PreviewPart(val text: String, val link: PreviewLink? = null)
+private data class PreviewPart(val text: String, val link: PreviewLink? = null, val invoice: NoteInvoice? = null)
 private data class PreviewLayout(val parts: List<PreviewPart>, val podcasts: List<PodcastReference> = emptyList())
 private val paragraphBreak = Regex("\\r?\\n[ \\t\\r]*\\n")
 
@@ -86,13 +86,38 @@ private fun previewLayout(content: String, limit: Int, event: Event?): PreviewLa
     val proseUrls = webLinks.findAll(content).mapNotNull { previewLink(it.value, podcasts)?.url?.substringBefore('#') }.toSet()
     val extra = podcasts.filter { ref -> ref.url == null || previewLink(ref.url, podcasts)?.url?.substringBefore('#') !in proseUrls }
         .take((budget - shown.size).coerceAtLeast(0))
-    return PreviewLayout(parts, extra)
+    if (!content.contains("lnbc", ignoreCase = true)) return PreviewLayout(parts, extra)
+
+    // Split only prose, preserving link placement and the note's podcast budget.
+    var remaining = budget
+    val expanded = parts.flatMap { part ->
+        if (part.link != null || remaining == 0) return@flatMap listOf(part)
+        val result = mutableListOf<PreviewPart>()
+        var start = 0
+        for (match in invoiceTokens.findAll(part.text).take(4)) {
+            val raw = match.groupValues[1]
+            // A translation must never supply a different payment destination.
+            if (event != null && raw !in event.content) continue
+            val invoice = parseNoteInvoice(raw) ?: continue
+            val before = part.text.substring(start, match.range.first).trimEnd()
+            if (before.isNotBlank()) result += PreviewPart(before)
+            result += PreviewPart(match.value, invoice = invoice)
+            start = match.range.last + 1
+            if (--remaining == 0) break
+        }
+        val rest = part.text.substring(start).trimStart('\r', '\n')
+        if (rest.isNotBlank()) result += PreviewPart(rest)
+        result
+    }
+    return PreviewLayout(expanded, extra)
 }
 
 @Composable
 internal fun LinkPreviewContent(content: String, limit: Int = 2, event: Event? = null, text: @Composable (String) -> Unit) {
-    val layout by produceState(PreviewLayout(listOf(PreviewPart(content))), content, limit, event?.id) {
-        value = withContext(Dispatchers.Default) { previewLayout(content, limit, event) }
+    val layout by key(content, limit, event?.id) {
+        produceState(PreviewLayout(listOf(PreviewPart(content)))) {
+            value = withContext(Dispatchers.Default) { previewLayout(content, limit, event) }
+        }
     }
     val extraLinks = remember(layout) {
         layout.podcasts.map { reference -> reference.url?.let { previewLink(it, listOf(reference)) }
@@ -107,7 +132,8 @@ internal fun LinkPreviewContent(content: String, limit: Int = 2, event: Event? =
     val recordEpisode: (PreviewLink, String) -> Unit = { link, audio -> episodeAudio[link] = audio }
     layout.parts.forEachIndexed { index, part -> key(index, part.link?.url, part.link?.podcast) {
         val link = part.link
-        if (link == null) text(part.text)
+        if (part.invoice != null) InvoiceCard(part.invoice)
+        else if (link == null) text(part.text)
         else {
             if (link.youtube != null) YouTubePreview(link.youtube)
             else OpenGraphCard(link, event, fallback = { text(part.text) },

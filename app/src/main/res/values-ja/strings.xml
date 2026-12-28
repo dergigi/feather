@@ -22,6 +22,12 @@
     <string name="ui_close_issue_draft">報告の下書きを閉じる</string>
     <string name="ui_close_video_preview">動画プレビューを閉じる</string>
     <string name="ui_connect_wallet">ウォレットを接続</string>
+    <string name="ui_invoice">ライトニング請求書</string>
+    <string name="ui_invoice_sats">%1$s sats</string>
+    <string name="ui_invoice_expired">期限切れ（%1$s）</string>
+    <string name="ui_invoice_expires">有効期限：%1$s</string>
+    <string name="ui_invoice_open">ライトニングウォレットで請求書を開く</string>
+    <string name="ui_invoice_no_wallet">ライトニングウォレットを開けませんでした</string>
     <string name="ui_copy_lightning_address">Lightningアドレスをコピー</string>
     <string name="ui_copy_nostr_reference">Nostrリンクをコピー</string>
     <string name="ui_copy_details">詳細をコピー</string>

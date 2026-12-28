@@ -4,7 +4,10 @@ All notable changes are documented here, following [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [1.23.0] - 2026-12-28
+
 ### Added
+- Notes show Bitcoin mainnet Lightning invoices as cards with the amount and local expiry time. Open an unexpired invoice in your Lightning wallet with a tap. Feather recognizes bare invoices and the `lightning:` and `nostr:` prefixes.
 - The [Feather Desktop page](https://feather.dergigi.com/desktop) shows how to browse familiar Android feeds with Vim-style keys, open media full screen and install Feather on Linux, macOS or Windows.
 - Focus the search field above the desktop keybindings or press `?` to try Feather’s command palette. Search by action or key and press Enter to preview the app.
 
