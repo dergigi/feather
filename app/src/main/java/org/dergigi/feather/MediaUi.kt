@@ -186,11 +186,9 @@ fun NoteMedia(note: Event, attachments: List<MediaContent.Attachment>, mediaKey:
                     }) {
                         attachment.preview?.let { RemoteImage(it, Modifier.fillMaxSize(), attachment.alt ?: "Video preview") }
                         if (playback != null && playback.player != null) key(playback) {
-                            var feedback by remember(identity) { mutableStateOf<VideoFeedback?>(null) }
-                            var feedbackTick by remember(identity) { mutableIntStateOf(0) }
+                            var feedback by rememberPlayerFeedback()
                             var controlsVisible by remember(identity) { mutableStateOf(false) }
-                            LaunchedEffect(feedbackTick) { delay(900); feedback = null }
-                            AndroidView(factory = { GestureVideoView(it, playback, false) { value -> feedback = value; feedbackTick++ }.apply {
+                            AndroidView(factory = { GestureVideoView(it) { value -> feedback = value }.apply {
                                 layoutParams = android.view.ViewGroup.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT)
                                 setShutterBackgroundColor(android.graphics.Color.TRANSPARENT)
                                 resizeMode = androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIXED_WIDTH
@@ -200,7 +198,7 @@ fun NoteMedia(note: Event, attachments: List<MediaContent.Attachment>, mediaKey:
                                 modifier = Modifier.fillMaxSize(),
                                 onRelease = playback::unbindInline,
                                 update = playback::bindInline)
-                            VideoGestureFeedback(feedback, Modifier.align(Alignment.Center))
+                            PlayerFeedback(feedback)
                             if (!controlsVisible) IconButton(onClick = playback::enterFullscreen, modifier = Modifier.align(Alignment.BottomEnd)) {
                                 Icon(painterResource(R.drawable.fullscreen), stringResource(R.string.ui_fullscreen_video), tint = Color.White)
                             }

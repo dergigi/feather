@@ -45,6 +45,7 @@ import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.ui.PlayerView
 import kotlinx.coroutines.CancellationException
@@ -55,18 +56,32 @@ import kotlinx.coroutines.withContext
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-internal data class VideoFeedback(val kind: String, val value: String)
+internal class VideoFeedback(val kind: String, val value: String)
+
+@Composable
+internal fun rememberPlayerFeedback(): MutableState<VideoFeedback?> {
+    val feedback = remember { mutableStateOf<VideoFeedback?>(null) }
+    val current = feedback.value
+    if (current != null && current.kind != "speed") {
+        LaunchedEffect(current) {
+            delay(900)
+            if (feedback.value === current) feedback.value = null
+        }
+    }
+    return feedback
+}
 
 /** Native Media3 controls, with gestures on the video surface only. */
 internal class GestureVideoView(
     context: Context,
-    private val playback: VisibleVideoPlayer,
-    private val fullscreenGestures: Boolean,
-    private val feedback: (VideoFeedback) -> Unit,
+    private val fullscreenPlayback: VisibleVideoPlayer? = null,
+    private val feedback: (VideoFeedback?) -> Unit,
 ) : PlayerView(context) {
     var brightnessWindow: Window? = null
     var systemBrightness = .5f
     private var nativeTouch = false
+    private var canBoost = false
+    private var beforeBoost: PlaybackParameters? = null
     private var axis = 0
     private var startX = 0f
     private var startY = 0f
@@ -86,7 +101,19 @@ internal class GestureVideoView(
     private val gesture = GestureDetector(context, object : GestureDetector.SimpleOnGestureListener() {
         override fun onDown(e: MotionEvent) = true
         override fun onSingleTapConfirmed(e: MotionEvent): Boolean { performClick(); return true }
+        override fun onLongPress(e: MotionEvent) {
+            val engine = player ?: return
+            if (!canBoost || !engine.isPlaying || !engine.isCommandAvailable(Player.COMMAND_SET_SPEED_AND_PITCH)) return
+            val previous = engine.playbackParameters
+            canBoost = false
+            beforeBoost = previous
+            parent?.requestDisallowInterceptTouchEvent(true)
+            hideController()
+            engine.playbackParameters = previous.withSpeed(previous.speed * 2f)
+            feedback(VideoFeedback("speed", audioSpeedLabel(engine.playbackParameters.speed)))
+        }
         override fun onDoubleTap(e: MotionEvent): Boolean {
+            canBoost = false
             val engine = player ?: return false
             if (!engine.isCurrentMediaItemSeekable) return false
             val delta = if (e.x < width / 2f) -10_000L else 10_000L
@@ -95,7 +122,9 @@ internal class GestureVideoView(
             return true
         }
         override fun onScroll(first: MotionEvent?, current: MotionEvent, distanceX: Float, distanceY: Float): Boolean {
-            if (!fullscreenGestures || current.pointerCount != 1) return false
+            canBoost = false
+            val playback = fullscreenPlayback ?: return false
+            if (current.pointerCount != 1 || beforeBoost != null) return false
             val dx = current.x - startX
             val dy = current.y - startY
             if (axis == 0 && maxOf(abs(dx), abs(dy)) > slop) axis = if (abs(dx) > abs(dy)) 1 else 2
@@ -138,7 +167,7 @@ internal class GestureVideoView(
         controllerShowTimeoutMs = 3_000
         setShowNextButton(false)
         setShowPreviousButton(false)
-        setShowSubtitleButton(fullscreenGestures)
+        setShowSubtitleButton(fullscreenPlayback != null)
         setShowBuffering(SHOW_BUFFERING_WHEN_PLAYING)
     }
 
@@ -147,13 +176,40 @@ internal class GestureVideoView(
         return true
     }
 
+    private fun endBoost() {
+        canBoost = false
+        val previous = beforeBoost ?: return
+        beforeBoost = null
+        player?.playbackParameters = previous
+        feedback(null)
+        parent?.requestDisallowInterceptTouchEvent(false)
+    }
+
+    override fun setPlayer(player: Player?) {
+        // Media3 can move the same player between inline and fullscreen surfaces mid-press.
+        if (this.player !== player) endBoost()
+        super.setPlayer(player)
+    }
+
+    override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
+        if (!hasWindowFocus) endBoost()
+        super.onWindowFocusChanged(hasWindowFocus)
+    }
+
+    override fun onDetachedFromWindow() {
+        endBoost()
+        super.onDetachedFromWindow()
+    }
+
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
         if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+            endBoost()
             nativeTouch = isControllerFullyVisible && controls.any { id ->
                 val control = findViewById<View>(id)
                 val rect = android.graphics.Rect()
                 control != null && control.isShown && control.getGlobalVisibleRect(rect) && rect.contains(event.rawX.toInt(), event.rawY.toInt())
             }
+            canBoost = !nativeTouch
             axis = 0; seekPosition = null
             startX = event.x; startY = event.y
             startPosition = player?.currentPosition ?: 0L
@@ -163,13 +219,14 @@ internal class GestureVideoView(
             startBrightness = brightnessWindow?.attributes?.screenBrightness?.takeIf { it >= 0f } ?: systemBrightness
         }
         if (nativeTouch) return super.dispatchTouchEvent(event)
-        if (event.pointerCount > 1) { seekPosition = null; return true }
-        gesture.onTouchEvent(event)
-        if (event.actionMasked == MotionEvent.ACTION_UP) {
-            seekPosition?.let { player?.seekTo(it) }
+        if (event.pointerCount > 1) {
+            endBoost()
             seekPosition = null
-            parent?.requestDisallowInterceptTouchEvent(false)
-        } else if (event.actionMasked == MotionEvent.ACTION_CANCEL) {
+        }
+        gesture.onTouchEvent(event)
+        if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) {
+            endBoost()
+            if (event.actionMasked == MotionEvent.ACTION_UP) seekPosition?.let { player?.seekTo(it) }
             seekPosition = null
             parent?.requestDisallowInterceptTouchEvent(false)
         }
@@ -185,6 +242,17 @@ internal class GestureVideoView(
 private fun timeLabel(ms: Long): String {
     val seconds = ms / 1_000
     return "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}"
+}
+
+@Composable
+internal fun BoxScope.PlayerFeedback(value: VideoFeedback?) {
+    if (value?.kind == "speed") {
+        Text(value.value, color = Color.White, modifier = Modifier.align(Alignment.TopCenter)
+            .padding(top = 12.dp).background(Color.Black.copy(alpha = .7f), androidx.compose.foundation.shape.CircleShape)
+            .padding(horizontal = 14.dp, vertical = 6.dp))
+    } else {
+        VideoGestureFeedback(value, Modifier.align(Alignment.Center))
+    }
 }
 
 @Composable
@@ -213,10 +281,8 @@ internal fun FullscreenVideo(playback: VisibleVideoPlayer) {
                 runCatching { Settings.System.getInt(context.contentResolver, Settings.System.SCREEN_BRIGHTNESS) / 255f }.getOrDefault(.5f)
             }
         }
-        var feedback by remember { mutableStateOf<VideoFeedback?>(null) }
-        var feedbackTick by remember { mutableIntStateOf(0) }
+        var feedback by rememberPlayerFeedback()
         var controlsVisible by remember { mutableStateOf(true) }
-        LaunchedEffect(feedbackTick) { delay(900); feedback = null }
         DisposableEffect(window, engine) {
             val insets = WindowCompat.getInsetsController(window, window.decorView)
             insets.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
@@ -233,7 +299,7 @@ internal fun FullscreenVideo(playback: VisibleVideoPlayer) {
         }
         Box(Modifier.fillMaxSize().background(Color.Black).displayCutoutPadding()) {
             AndroidView(
-                factory = { GestureVideoView(it, playback, true) { value -> feedback = value; feedbackTick++ }.apply {
+                factory = { GestureVideoView(it, playback) { value -> feedback = value }.apply {
                     brightnessWindow = window
                     // Media3 also invokes this listener when state is set programmatically.
                     setFullscreenButtonClickListener { isFullscreen -> if (!isFullscreen) playback.exitFullscreen() }
@@ -252,7 +318,7 @@ internal fun FullscreenVideo(playback: VisibleVideoPlayer) {
                 }
             }
             VideoActions(playback, Modifier.align(Alignment.TopEnd).statusBarsPadding(), controlsVisible)
-            VideoGestureFeedback(feedback, Modifier.align(Alignment.Center))
+            PlayerFeedback(feedback)
         }
     }
 }

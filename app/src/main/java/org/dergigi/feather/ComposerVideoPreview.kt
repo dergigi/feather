@@ -26,7 +26,6 @@ import androidx.media3.common.AudioAttributes
 import androidx.media3.common.MediaItem
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
-import androidx.media3.ui.PlayerView
 
 /** A single on-demand player, released when the preview closes. */
 @Composable
@@ -52,8 +51,12 @@ internal fun ComposerVideoPreview(url: String, onDismiss: () -> Unit) {
     }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Box(Modifier.fillMaxSize().background(Color.Black).safeDrawingPadding()) {
-            AndroidView(factory = { PlayerView(it) }, update = { it.player = player },
+            var feedback by rememberPlayerFeedback()
+            AndroidView(factory = { context ->
+                GestureVideoView(context) { feedback = it }.apply { controllerAutoShow = true }
+            }, update = { it.player = player },
                 modifier = Modifier.fillMaxSize(), onRelease = { it.player = null })
+            PlayerFeedback(feedback)
             IconButton(onClick = onDismiss, modifier = Modifier.align(Alignment.TopStart)) {
                 Icon(Icons.Default.Close, stringResource(R.string.ui_close_video_preview), tint = Color.White)
             }

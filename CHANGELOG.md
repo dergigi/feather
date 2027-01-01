@@ -4,6 +4,9 @@ All notable changes are documented here, following [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+### Added
+- Press and hold a playing video to double its current speed. Lift your finger to return to the previous speed.
+
 ## [1.24.1] - 2026-12-28
 
 ### Changed
